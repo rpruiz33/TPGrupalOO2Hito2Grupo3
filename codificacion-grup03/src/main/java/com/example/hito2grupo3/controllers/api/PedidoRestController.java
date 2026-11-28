@@ -21,6 +21,7 @@ import com.example.hito2grupo3.services.IPedidoService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -41,6 +42,89 @@ import jakarta.validation.Valid;
 @Tag(name = "Pedidos", description = "Alta e historial de pedidos de las unidades de venta")
 public class PedidoRestController {
 
+        // ==========================================
+        // EJEMPLOS DE RESPUESTA PARA SWAGGER
+        // ==========================================
+
+        /** Alta: el pedido siempre nace activo, sin datos de anulación. */
+        private static final String EJEMPLO_PEDIDO_ALTA = """
+                        {
+                          "id": 15,
+                          "fechaTransaccion": "20-11-2026",
+                          "estado": "A",
+                          "festivalId": 1,
+                          "festivalNombre": "Festival de Primavera",
+                          "unidadVentaId": 2,
+                          "unidadVentaNombre": "El Rey del Choripán",
+                          "unidadVentaCodigo": "FT-0000001",
+                          "registradoPor": "Juan Pérez",
+                          "fechaRegistro": "20-11-2026 18:45",
+                          "items": [
+                            {
+                              "platoId": 3,
+                              "platoNombre": "Hamburguesa completa",
+                              "cantidad": 2,
+                              "precioUnitario": 8500,
+                              "subtotal": 17000
+                            }
+                          ],
+                          "total": 17000
+                        }
+                        """;
+
+        /** Historial: un pedido activo y uno anulado (solo este trae los datos de anulación). */
+        private static final String EJEMPLO_HISTORIAL = """
+                        [
+                          {
+                            "id": 16,
+                            "fechaTransaccion": "20-11-2026",
+                            "estado": "A",
+                            "festivalId": 1,
+                            "festivalNombre": "Festival de Primavera",
+                            "unidadVentaId": 2,
+                            "unidadVentaNombre": "El Rey del Choripán",
+                            "unidadVentaCodigo": "FT-0000001",
+                            "registradoPor": "Juan Pérez",
+                            "fechaRegistro": "20-11-2026 19:30",
+                            "items": [
+                              {
+                                "platoId": 1,
+                                "platoNombre": "Choripán",
+                                "cantidad": 1,
+                                "precioUnitario": 6000,
+                                "subtotal": 6000
+                              }
+                            ],
+                            "total": 6000
+                          },
+                          {
+                            "id": 15,
+                            "fechaTransaccion": "20-11-2026",
+                            "estado": "R",
+                            "festivalId": 1,
+                            "festivalNombre": "Festival de Primavera",
+                            "unidadVentaId": 2,
+                            "unidadVentaNombre": "El Rey del Choripán",
+                            "unidadVentaCodigo": "FT-0000001",
+                            "registradoPor": "Juan Pérez",
+                            "fechaRegistro": "20-11-2026 18:45",
+                            "items": [
+                              {
+                                "platoId": 3,
+                                "platoNombre": "Hamburguesa completa",
+                                "cantidad": 2,
+                                "precioUnitario": 8500,
+                                "subtotal": 17000
+                              }
+                            ],
+                            "total": 17000,
+                            "motivoAnulacion": "Error en la carga del pedido",
+                            "fechaAnulacion": "20-11-2026 19:10",
+                            "anuladoPor": "Juan Pérez"
+                          }
+                        ]
+                        """;
+
         private final IPedidoService pedidoService;
 
         public PedidoRestController(IPedidoService pedidoService) {
@@ -58,7 +142,7 @@ public class PedidoRestController {
                         + "y el empleado (staffId) debe ser RESPONSABLE o CAJERO asignado a la unidad y activo. "
                         + "El precio unitario se toma del plato al momento de la venta.")
         @ApiResponses({
-                        @ApiResponse(responseCode = "201", description = "Pedido registrado", content = @Content(schema = @Schema(implementation = PedidoResponseDTO.class))),
+                        @ApiResponse(responseCode = "201", description = "Pedido registrado", content = @Content(mediaType = "application/json", schema = @Schema(implementation = PedidoResponseDTO.class), examples = @ExampleObject(name = "Pedido registrado", value = EJEMPLO_PEDIDO_ALTA))),
                         @ApiResponse(responseCode = "400", description = "Datos inválidos o regla de negocio incumplida", content = @Content(schema = @Schema(implementation = ApiErrorDTO.class)))
         })
         public ResponseEntity<PedidoResponseDTO> registrarPedido(
@@ -94,7 +178,7 @@ public class PedidoRestController {
                         + "Opcionales: rango de fechas de la transacción y estado. "
                         + "Todos los filtros se pueden combinar; si no se envía ninguno se devuelven todos.")
         @ApiResponses({
-                        @ApiResponse(responseCode = "200", description = "Listado de pedidos (puede estar vacío)"),
+                        @ApiResponse(responseCode = "200", description = "Listado de pedidos (puede estar vacío). Los datos de anulación solo aparecen en pedidos con estado R.", content = @Content(mediaType = "application/json", array = @ArraySchema(schema = @Schema(implementation = PedidoResponseDTO.class)), examples = @ExampleObject(name = "Historial", value = EJEMPLO_HISTORIAL))),
                         @ApiResponse(responseCode = "400", description = "Filtros inválidos (fechas invertidas, estado incorrecto, formato)", content = @Content(schema = @Schema(implementation = ApiErrorDTO.class), examples = @ExampleObject(value = """
                                         {
                                           "timestamp": "30-12-2026 12:30",
@@ -144,7 +228,7 @@ public class PedidoRestController {
                         + "empleado que lo registró, estado y rango de fecha de registro. "
                         + "Ordenado del más reciente al más antiguo.")
         @ApiResponses({
-                        @ApiResponse(responseCode = "200", description = "Listado de pedidos del empleado (puede estar vacío)"),
+                        @ApiResponse(responseCode = "200", description = "Listado de pedidos del empleado (puede estar vacío). Los datos de anulación solo aparecen en pedidos con estado R.", content = @Content(mediaType = "application/json", array = @ArraySchema(schema = @Schema(implementation = PedidoResponseDTO.class)), examples = @ExampleObject(name = "Historial", value = EJEMPLO_HISTORIAL))),
                         @ApiResponse(responseCode = "400", description = "Falta staffId o filtros inválidos", content = @Content(schema = @Schema(implementation = ApiErrorDTO.class))),
                         @ApiResponse(responseCode = "403", description = "Empleado inactivo, sin rol RESPONSABLE/CAJERO, sin unidad asociada o sin acceso a la unidad filtrada", content = @Content(schema = @Schema(implementation = ApiErrorDTO.class), examples = @ExampleObject(value = """
                                         {
