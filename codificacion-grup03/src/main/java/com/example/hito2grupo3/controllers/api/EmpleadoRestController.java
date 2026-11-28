@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -33,9 +34,6 @@ public class EmpleadoRestController {
         this.empleadoService = empleadoService;
     }
 
-    // ==========================================
-    // GET - BUSCAR EMPLEADOS CON FILTROS
-    // ==========================================
 
     @GetMapping
     @Operation(
@@ -44,25 +42,25 @@ public class EmpleadoRestController {
     )
     public ResponseEntity<List<EmpleadoDTO>> buscarEmpleados(
 
-        @Parameter(description = "ID de la unidad de venta", example = "1")
-        @RequestParam Long unidadId,
+        @Parameter(description = "ID de la unidad de venta")
+        @RequestParam(required = false) Long unidadId,
 
-        @Parameter(description = "Nombre del empleado", example = "Juan")
+        @Parameter(description = "Nombre del empleado")
         @RequestParam(required = false) String nombre,
 
-        @Parameter(description = "Apellido del empleado", example = "Perez")
+        @Parameter(description = "Apellido del empleado")
         @RequestParam(required = false) String apellido,
 
-        @Parameter(description = "DNI del empleado", example = "12345678")
+        @Parameter(description = "DNI del empleado")
         @RequestParam(required = false) String dni,
 
-        @Parameter(description = "Estado: ACTIVOS, INACTIVOS o TODOS", example = "TODOS")
+        @Parameter(description = "Estado: ACTIVOS, INACTIVOS o TODOS")
         @RequestParam(defaultValue = "TODOS") String estado,
 
-        @Parameter(description = "Rol del empleado", example = "CAJERO")
+        @Parameter(description = "Rol del empleado")
         @RequestParam(required = false) String rol,
 
-        @Parameter(description = "Correo electrónico", example = "gmail.com")
+        @Parameter(description = "Correo electrónico")
         @RequestParam(required = false) String email
     ) {
 
@@ -86,9 +84,7 @@ public class EmpleadoRestController {
     }
 
 
-    // ==========================================
-    // POST - ALTA DE EMPLEADO
-    // ==========================================
+   
 
     @PostMapping
     @Operation(
@@ -103,10 +99,8 @@ public class EmpleadoRestController {
 
     ) {
 
-        // Crear el empleado utilizando el servicio existente
+       
         Staff nuevoStaff = empleadoService.crearEmpleado(dto);
-
-        // Asociar el empleado a la unidad del responsable
         if (authentication != null
                 && authentication.isAuthenticated()
                 && nuevoStaff != null) {
@@ -117,7 +111,7 @@ public class EmpleadoRestController {
             );
         }
 
-        // Obtener el DTO del empleado creado
+        
         EmpleadoDTO respuesta =
             empleadoService.obtenerDtoPorId(nuevoStaff.getId());
 
@@ -126,5 +120,5 @@ public class EmpleadoRestController {
             .status(HttpStatus.CREATED)
             .body(respuesta);
     }
-
+ 
 }

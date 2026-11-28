@@ -511,39 +511,63 @@ public void asociarEmpleadoAUnidadDelCreador(
             usuarioRepository.save(usuario);
         }
     }
+@Override
+@Transactional(readOnly = true)
+public List<Staff> filtrarEmpleadosPorUnidad(
+        Long unidadId,
+        String nombre,
+        String apellido,
+        String dni,
+        String estado,
+        String rol,
+        String email) {
 
-    @Override
-    @Transactional(readOnly = true)
-    public java.util.List<Staff> filtrarEmpleadosPorUnidad(
-            Long unidadId,
-            String nombre,
-            String apellido,
-            String dni,
-            String estado,
-            String rol,
-            String email) {
+    // Convertir los campos vacíos en null
+    nombre = (nombre != null && !nombre.isBlank()) ? nombre.trim() : null;
+    apellido = (apellido != null && !apellido.isBlank()) ? apellido.trim() : null;
+    dni = (dni != null && !dni.isBlank()) ? dni.trim() : null;
 
-        java.util.List<Staff> empleados =
-                staffRepository.filtrarPorUnidadYEstado(unidadId, nombre, apellido, dni, estado);
+    estado = (estado != null && !estado.isBlank())
+            ? estado.trim().toUpperCase(java.util.Locale.ROOT)
+            : "TODOS";
 
-        final String filtroRol = (rol != null && !rol.isBlank())
-                ? rol.toUpperCase(java.util.Locale.ROOT) : null;
-        final String filtroEmail = (email != null && !email.isBlank())
-                ? email.toLowerCase(java.util.Locale.ROOT) : null;
+    final String filtroRol = (rol != null && !rol.isBlank())
+            ? rol.trim().toUpperCase(java.util.Locale.ROOT) : null;
 
-        return empleados.stream()
-                .filter(s -> filtroRol == null
-                        || (s.getUsuario() != null
-                            && s.getUsuario().getRol() != null
-                            && s.getUsuario().getRol().getNombre() != null
-                            && filtroRol.equalsIgnoreCase(
-                                    s.getUsuario().getRol().getNombre().trim())))
-                .filter(s -> filtroEmail == null
-                        || (s.getUsuario() != null
-                            && s.getUsuario().getEmail() != null
-                            && s.getUsuario().getEmail()
-                                    .toLowerCase(java.util.Locale.ROOT)
-                                    .contains(filtroEmail)))
-                .toList();
+    final String filtroEmail = (email != null && !email.isBlank())
+            ? email.trim().toLowerCase(java.util.Locale.ROOT) : null;
+
+    // Buscar dentro de una unidad o en todos los empleados
+    List<Staff> empleados;
+
+    if (unidadId != null) {
+        empleados = staffRepository.filtrarPorUnidadYEstado(
+                unidadId, nombre, apellido, dni, estado
+        );
+    } else {
+        empleados = staffRepository.filtrarTodosPorEstado(
+                nombre, apellido, dni, estado
+        );
     }
+
+    // Aplicar filtros de rol y email
+    return empleados.stream()
+            .filter(s -> filtroRol == null
+                    || (s.getUsuario() != null
+                    && s.getUsuario().getRol() != null
+                    && s.getUsuario().getRol().getNombre() != null
+                    && filtroRol.equalsIgnoreCase(
+                            s.getUsuario().getRol().getNombre().trim())))
+            .filter(s -> filtroEmail == null
+                    || (s.getUsuario() != null
+                    && s.getUsuario().getEmail() != null
+                    && s.getUsuario().getEmail()
+                            .toLowerCase(java.util.Locale.ROOT)
+                            .contains(filtroEmail)))
+            .toList();
+}
+    @Override
+public Staff buscarPorDni(String dni) {
+    return staffRepository.findByDni(dni.trim()).orElse(null);
+}
 }
