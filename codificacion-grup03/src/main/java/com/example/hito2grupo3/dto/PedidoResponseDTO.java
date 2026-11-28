@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.example.hito2grupo3.entities.Pedido;
 import com.example.hito2grupo3.entities.Staff;
 
@@ -59,7 +60,20 @@ private LocalDateTime fechaRegistro;
 
     @Schema(example = "17000.00")
     private BigDecimal total;
+    
+    // Datos de la anulación: solo se muestran cuando el pedido está anulado (estado R)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Schema(description = "Motivo de la anulación (solo si estado = R)", example = "Error en la carga del pedido")
+    private String motivoAnulacion;
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonFormat(pattern = "dd-MM-yyyy HH:mm")
+    @Schema(type = "string", description = "Fecha y hora de la anulación (solo si estado = R)", example = "20-11-2026 19:10")
+    private LocalDateTime fechaAnulacion;
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Schema(description = "Empleado que anuló el pedido (solo si estado = R)", example = "Juan Perez")
+    private String anuladoPor;
     public static PedidoResponseDTO desde(Pedido pedido) {
 
         List<ItemPedidoResponseDTO> items = pedido.getItems().stream()
@@ -73,6 +87,8 @@ private LocalDateTime fechaRegistro;
 
         Staff staff = pedido.getRegistradoPor();
 
+        boolean anulado = "R".equalsIgnoreCase(pedido.getEstado());
+        Staff staffAnulo = anulado ? pedido.getAnuladoPor() : null;
         return new PedidoResponseDTO(
                 pedido.getId(),
                 pedido.getFechaTransaccion(),
@@ -85,6 +101,9 @@ private LocalDateTime fechaRegistro;
                 staff != null ? staff.getNombre() + " " + staff.getApellido() : null,
                 pedido.getFechaRegistro(),
                 items,
-                total);
+                total,
+                anulado ? pedido.getMotivoAnulacion() : null,
+                anulado ? pedido.getFechaAnulacion() : null,
+                staffAnulo != null ? staffAnulo.getNombre() + " " + staffAnulo.getApellido() : null);
     }
 }

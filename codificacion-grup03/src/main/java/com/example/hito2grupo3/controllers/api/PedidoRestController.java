@@ -124,7 +124,7 @@ public class PedidoRestController {
                         @Parameter(description = "Fecha de transacción desde (dd-MM-yyyy)", example = "01-11-2026") @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate fechaDesde,
                         @Parameter(description = "Fecha de transacción hasta (dd-MM-yyyy)", example = "30-11-2026") @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate fechaHasta,
 
-                        @Parameter(description = "Estado: A = activo, R = anulado", schema = @Schema(allowableValues = {
+                        @Parameter(description = "Estado: A = activo, R = anulado/revertido", schema = @Schema(allowableValues = {
                                         "A", "R" })) @RequestParam(required = false) String estado) {
 
                 List<PedidoResponseDTO> pedidos = pedidoService.buscarHistorialFiltrado(
@@ -163,7 +163,7 @@ public class PedidoRestController {
                         @Parameter(description = "Id de la unidad de venta (debe ser una de las del empleado)", example = "1") @RequestParam(required = false) Long unidadVentaId,
                         @Parameter(description = "Id del festival", example = "1") @RequestParam(required = false) Long festivalId,
                         @Parameter(description = "Id del empleado que registró el pedido (operador)", example = "2") @RequestParam(required = false) Long empleadoId,
-                        @Parameter(description = "Estado: A = activo, R = anulado", schema = @Schema(allowableValues = { "A", "R" })) @RequestParam(required = false) String estado,
+                        @Parameter(description = "Estado: A = activo, R = anulado/revertido", schema = @Schema(allowableValues = { "A", "R" })) @RequestParam(required = false) String estado,
                         @Parameter(description = "Fecha de registro desde (dd-MM-yyyy)", example = "01-11-2026") @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate fechaDesde,
                         @Parameter(description = "Fecha de registro hasta (dd-MM-yyyy)", example = "15-12-2026") @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate fechaHasta) {
 
