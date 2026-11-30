@@ -5,11 +5,9 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -17,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.hito2grupo3.dto.EmpleadoDTO;
 import com.example.hito2grupo3.entities.Staff;
 import com.example.hito2grupo3.services.IEmpleadoService;
+import com.example.hito2grupo3.services.api.IEmpleadoApiService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -29,11 +28,14 @@ import jakarta.validation.Valid;
 public class EmpleadoRestController {
 
     private final IEmpleadoService empleadoService;
+    private final IEmpleadoApiService empleadoApiService;
 
-    public EmpleadoRestController(IEmpleadoService empleadoService) {
+    public EmpleadoRestController(
+            IEmpleadoService empleadoService,
+            IEmpleadoApiService empleadoApiService) {
         this.empleadoService = empleadoService;
+        this.empleadoApiService = empleadoApiService;
     }
-
 
     @GetMapping
     @Operation(
@@ -83,42 +85,18 @@ public class EmpleadoRestController {
         return ResponseEntity.ok(resultado);
     }
 
-
-   
-
     @PostMapping
     @Operation(
         summary = "Dar de alta un empleado",
-        description = "Registra un nuevo empleado, crea su usuario y envía sus credenciales iniciales."
+        description = "Registra un empleado mediante campos individuales, crea su usuario y lo asocia a la unidad de venta indicada."
     )
     public ResponseEntity<EmpleadoDTO> crearEmpleado(
+            @Valid @ModelAttribute EmpleadoDTO dto) {
 
-        @Valid @RequestBody EmpleadoDTO dto,
+        EmpleadoDTO respuesta = empleadoApiService.crear(dto);
 
-        Authentication authentication
-
-    ) {
-
-       
-        Staff nuevoStaff = empleadoService.crearEmpleado(dto);
-        if (authentication != null
-                && authentication.isAuthenticated()
-                && nuevoStaff != null) {
-
-            empleadoService.asociarEmpleadoAUnidadDelCreador(
-                authentication.getName(),
-                nuevoStaff
-            );
-        }
-
-        
-        EmpleadoDTO respuesta =
-            empleadoService.obtenerDtoPorId(nuevoStaff.getId());
-
-        // Devolver respuesta HTTP 201 Created
         return ResponseEntity
             .status(HttpStatus.CREATED)
             .body(respuesta);
     }
- 
 }
