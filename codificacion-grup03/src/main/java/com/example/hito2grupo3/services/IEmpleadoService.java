@@ -29,7 +29,8 @@ public interface IEmpleadoService {
      * Retorna {@code null} si no existe.
      */
     Staff buscarPorEmail(String email);
-
+    /** buscar staff por dni */
+    Staff buscarPorDni(String dni);
     /**
      * Obtiene el nombre completo del empleado asociado al email indicado.
      * Retorna "Responsable" si no se encuentra.
