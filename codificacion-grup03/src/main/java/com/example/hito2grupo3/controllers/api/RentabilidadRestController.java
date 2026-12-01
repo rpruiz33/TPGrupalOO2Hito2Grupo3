@@ -49,7 +49,26 @@ public class RentabilidadRestController {
                     + "para determinar la rentabilidad neta sin fallbacks silenciosos a cero.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Cálculo realizado exitosamente",
-                    content = @Content(schema = @Schema(implementation = ReporteRentabilidadNetaDTO.class))),
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ReporteRentabilidadNetaDTO.class),
+                            examples = @ExampleObject(value = """
+                                    {
+                                      "festivalId": 1,
+                                      "nombreFestival": "Epicentro Gourmet UNLa (Edicion Actual)",
+                                      "unidadVentaId": 1,
+                                      "nombreUnidad": "La Burguesa",
+                                      "codigoUnidad": "FT-0000001",
+                                      "tipoUnidad": "FoodTruck",
+                                      "totalIngresos": 450000.00,
+                                      "costosPlatos": 135000.00,
+                                      "sueldos": 120000.00,
+                                      "canon": 45000.00,
+                                      "totalCostos": 300000.00,
+                                      "rentabilidadNeta": 150000.00,
+                                      "cantidadPedidos": 42,
+                                      "periodo": "2026-11-15 al 2026-11-30"
+                                    }"""))),
             @ApiResponse(responseCode = "400", description = "Rango de fechas inválido",
                     content = @Content(schema = @Schema(implementation = ApiErrorDTO.class),
                             examples = @ExampleObject(value = """

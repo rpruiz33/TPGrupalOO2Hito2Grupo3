@@ -52,7 +52,36 @@ public class LiquidacionRestController {
                     + "Aplica sueldo base mínimo de SueldoProperties, proporcionalidad quincenal, antigüedad o plus por categoría.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Liquidaciones calculadas y registradas",
-                    content = @Content(schema = @Schema(implementation = ILiquidacionService.ResultadoLiquidacion.class))),
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ILiquidacionService.ResultadoLiquidacion.class),
+                            examples = @ExampleObject(value = """
+                                    {
+                                      "unidad": "La Burguesa",
+                                      "diasFestival": 15,
+                                      "liquidaciones": [
+                                        {
+                                          "empleadoId": 3,
+                                          "nombreCompleto": "Juan Pérez",
+                                          "email": "cajero@epicentro.com",
+                                          "dni": "35123456",
+                                          "rol": "Cajero",
+                                          "aniosAntiguedad": 2,
+                                          "sueldoBase": 180000.00,
+                                          "montoAntiguedad": 18000.00,
+                                          "plusCategoria": 0.00,
+                                          "total": 198000.00,
+                                          "unidadId": 1,
+                                          "unidad": "La Burguesa",
+                                          "periodoInicio": "2026-11-15",
+                                          "periodoFin": "2026-11-30",
+                                          "diasTrabajados": 15,
+                                          "factorAplicado": 1.00,
+                                          "liquidacionId": 10
+                                        }
+                                      ],
+                                      "totalGeneral": 198000.00
+                                    }"""))),
             @ApiResponse(responseCode = "400", description = "Parámetros inválidos o regla de negocio incumplida",
                     content = @Content(schema = @Schema(implementation = ApiErrorDTO.class),
                             examples = @ExampleObject(value = """
