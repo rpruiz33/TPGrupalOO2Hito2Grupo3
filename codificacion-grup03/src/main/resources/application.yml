@@ -61,3 +61,15 @@ sueldos:
   dias-por-periodo: 15
   porcentaje-por-periodo: 0.50
 
+<<<<<<< Updated upstream
+=======
+
+springdoc:
+  packages-to-scan: com.example.hito2grupo3.controllers.api
+  paths-to-match: /api/**
+  cache:
+    disabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    disable-swagger-default-url: true
+>>>>>>> Stashed changes

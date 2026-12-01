@@ -80,7 +80,7 @@ public class FestivalRestController {
             @ApiResponse(responseCode = "400", description = "Rango de fechas inválido", content = @Content(schema = @Schema(implementation = ApiErrorDTO.class)))
     })
     public ResponseEntity<List<FestivalDTO>> listarFestivales(
-            @Parameter(description = "Búsqueda parcial por nombre del festival", example = "Epicentro")
+            @Parameter(description = "Nombre del festival disponible")
             @RequestParam(required = false) String nombre,
 
             @Parameter(description = "Temporada climática", schema = @Schema(allowableValues = { "Invierno", "Primavera", "Verano", "Otoño" }))
