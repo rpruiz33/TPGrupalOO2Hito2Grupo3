@@ -1,7 +1,5 @@
 package com.example.hito2grupo3.configuration;
 
-<<<<<<< Updated upstream
-=======
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -16,25 +14,24 @@ import org.springdoc.webmvc.ui.SwaggerIndexPageTransformer;
 import org.springdoc.webmvc.ui.SwaggerIndexTransformer;
 import org.springdoc.webmvc.ui.SwaggerWelcomeCommon;
 import org.springframework.beans.factory.ObjectProvider;
->>>>>>> Stashed changes
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.io.Resource;
+import org.springframework.web.servlet.resource.ResourceTransformerChain;
+import org.springframework.web.servlet.resource.TransformedResource;
 
 import com.example.hito2grupo3.controllers.api.FestivalRestController;
 import com.example.hito2grupo3.entities.Festival;
 import com.example.hito2grupo3.services.IFestivalService;
 
 import io.swagger.v3.oas.models.OpenAPI;
-import io.swagger.v3.oas.models.info.Contact;
+import io.swagger.v3.oas.models.examples.Example;
 import io.swagger.v3.oas.models.info.Info;
-<<<<<<< Updated upstream
-=======
 import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import jakarta.servlet.http.HttpServletRequest;
->>>>>>> Stashed changes
 
 /**
  * Configuración central de Swagger / OpenAPI 3 para la API REST del Hito 3.
@@ -42,6 +39,8 @@ import jakarta.servlet.http.HttpServletRequest;
  */
 @Configuration
 public class OpenApiConfig {
+
+    private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
     @Bean
     public OpenAPI epicentroGourmetOpenAPI() {
@@ -52,9 +51,6 @@ public class OpenApiConfig {
                                 + "Endpoints REST del sistema de gestión de festivales.")
                         .version("v1"));
     }
-<<<<<<< Updated upstream
-}
-=======
 
     /**
      * Personaliza el ejemplo del body de POST /api/v1/rentabilidad/calcular
@@ -179,4 +175,3 @@ public class OpenApiConfig {
         };
     }
 }
->>>>>>> Stashed changes
