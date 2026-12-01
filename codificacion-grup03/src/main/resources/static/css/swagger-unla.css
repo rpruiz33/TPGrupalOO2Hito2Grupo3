@@ -55,8 +55,10 @@ body,
 
 /* Texto institucional al lado del isotipo */
 .swagger-ui .topbar .topbar-wrapper .link::after {
+
   content: "Lic. Sistemas - Cátedra Orientación a Objetos 2\AGrupo 3";
   white-space: pre;
+
   color: var(--unla-blanco);
   font-weight: 700;
   font-size: 1.15rem;
