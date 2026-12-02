@@ -39,7 +39,7 @@ El modelo de dominio y la documentación de la aplicación se encuentran version
 
 - 📄 [Diagrama de Clases UML (SVG)](./UML.svg)
 - 📐 [Diagrama editable en Draw.io (XML)](./UML.drawio)
-- - 📑 [Consigna del Trabajo Práctico - Hito 3 (PDF)](./Trabajo Practico OO2 Hito 3 V2.pdf)
+- - 📑 [Consigna del Trabajo Práctico - Hito 3 (PDF)](./Trabajo_Practico_OO2_Hito_3V2.pdf)
 
 
 ![Diagrama de Clases UML](./UML.svg)
@@ -455,7 +455,7 @@ Todos los endpoints devuelven los errores con esta estructura:
 - **Hoja de estilos institucional** (`static/css/swagger-unla.css`) con paleta bordó UNLa (`#59081b` / `#820d28`), isotipo UNLa y encabezado **`Lic. Sistemas - OO2 Grupo 3`**.
 - **`OpenApiConfig`:**
   - Inyección del CSS mediante `SwaggerIndexTransformer`.
-  - `rentabilidadEjemploCustomizer`: genera fechas relativas válidas (`hoy - 5 días` a `hoy + 5 días`) para el ejemplo del body de `POST /api/v1/rentabilidad/calcular`.
+  - `rentabilidadEjemploCustomizer`: utiliza datos reales de la base de datos (o fechas relativas `hoy - 5 días` a `hoy + 5 días` como respaldo) para el ejemplo del body y de la respuesta `200` (`Respuesta real`) de `POST /api/v1/rentabilidad/calcular`.
   - `festivalNombreSelectCustomizer`: convierte el parámetro `nombre` de `GET /api/v1/festivales` en un selector desplegable (`enum`) dinámico con los nombres de los festivales disponibles en base de datos (junto a `springdoc.cache.disabled: true` en `application.yml`).
   - `rentabilidadConsultaEjemploCustomizer`: precarga valores por defecto reales desde la base de datos (`festivalId`, `unidadVentaId`, `fechaDesde`, `fechaHasta`, `rentabilidadMinima`) en `GET /api/v1/rentabilidad` para que retorne `200 OK` con resultados al ejecutarlo desde Swagger UI sin modificar parámetros.
 - **Ejemplos y esquemas OpenAPI 3:** anotaciones `@Schema` en `FestivalDTO`, `LiquidacionDTO` y `ReporteRentabilidadNetaDTO`, junto con ejemplos JSON diferenciados para respuestas `200`, `201`, `400` y `404`.

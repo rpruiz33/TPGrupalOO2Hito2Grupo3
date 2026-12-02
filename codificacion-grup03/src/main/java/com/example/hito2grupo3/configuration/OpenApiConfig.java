@@ -31,6 +31,9 @@ import com.example.hito2grupo3.entities.UnidadVenta;
 import com.example.hito2grupo3.repositories.UnidadVentaRepository;
 import com.example.hito2grupo3.services.IFestivalService;
 import com.example.hito2grupo3.services.api.IRentabilidadApiService;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.MapperFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
@@ -40,6 +43,7 @@ import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
+import io.swagger.v3.oas.models.responses.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 
 /**
@@ -62,29 +66,60 @@ public class OpenApiConfig {
     }
 
     /**
-     * Personaliza el ejemplo del body de POST /api/v1/rentabilidad/calcular
-     * usando fechas relativas al día de ejecución (siempre dentro del festival 1).
-     * El festival 1 va de CURDATE()-10 a CURDATE()+15, así que tomamos ±5 días.
+     * Personaliza el ejemplo del body y de la respuesta 200 de POST /api/v1/rentabilidad/calcular
+     * usando datos reales de la base de datos (o fechas relativas al día de ejecución como respaldo)
+     * para que el ejemplo coincida exactamente con la respuesta al ejecutar.
      */
     @Bean
-    public OperationCustomizer rentabilidadEjemploCustomizer() {
+    public OperationCustomizer rentabilidadEjemploCustomizer(
+            ObjectProvider<IFestivalService> festivalServiceProvider,
+            ObjectProvider<UnidadVentaRepository> unidadVentaRepositoryProvider,
+            ObjectProvider<IRentabilidadApiService> rentabilidadApiServiceProvider,
+            ObjectProvider<ObjectMapperProvider> objectMapperProvider) {
         return (operation, handlerMethod) -> {
-            String nombre = handlerMethod.getMethod().getName();
-            if (!"calcularRentabilidad".equals(nombre)) {
+            if (!RentabilidadRestController.class.equals(handlerMethod.getBeanType())
+                    || !"calcularRentabilidad".equals(handlerMethod.getMethod().getName())) {
                 return operation;
             }
 
-            LocalDate hoy = LocalDate.now();
-            String desde = hoy.minusDays(5).format(FMT);
-            String hasta = hoy.plusDays(5).format(FMT);
+            IFestivalService festivalService = festivalServiceProvider.getIfAvailable();
+            UnidadVentaRepository unidadRepo = unidadVentaRepositoryProvider.getIfAvailable();
+            IRentabilidadApiService rentabilidadApiService = rentabilidadApiServiceProvider.getIfAvailable();
 
-            String json = String.format("""
+            List<FestivalDTO> festivalesOrdenados = festivalService != null
+                    ? ordenarFestivalesParaEjemplo(festivalService.listarTodosDTO())
+                    : List.of();
+
+            ParFestivalReporte par = resolverParRentabilidad(
+                    festivalesOrdenados, unidadRepo, rentabilidadApiService);
+
+            Long festivalId = 1L;
+            Long unidadId = 1L;
+            String desde;
+            String hasta;
+            ReporteRentabilidadNetaDTO reporteEjemplo = null;
+
+            if (par != null) {
+                festivalId = par.festival().getId();
+                unidadId = par.reporte() != null
+                        ? par.reporte().getUnidadVentaId()
+                        : seleccionarUnidadIdParaEjemplo(par.festival(), unidadRepo);
+                desde = par.festival().getFechaInicio().format(FMT);
+                hasta = par.festival().getFechaFin().format(FMT);
+                reporteEjemplo = par.reporte();
+            } else {
+                LocalDate hoy = LocalDate.now();
+                desde = hoy.minusDays(5).format(FMT);
+                hasta = hoy.plusDays(5).format(FMT);
+            }
+
+            String jsonRequest = String.format("""
                     {
-                      "festivalId": 1,
-                      "unidadVentaId": 1,
+                      "festivalId": %d,
+                      "unidadVentaId": %d,
                       "fechaDesde": "%s",
                       "fechaHasta": "%s"
-                    }""", desde, hasta);
+                    }""", festivalId, unidadId != null ? unidadId : 1L, desde, hasta);
 
             if (operation.getRequestBody() != null) {
                 Content content = operation.getRequestBody().getContent();
@@ -94,9 +129,15 @@ public class OpenApiConfig {
                         mt = new MediaType();
                         content.addMediaType("application/json", mt);
                     }
-                    mt.getExamples().clear();
-                    mt.addExamples("Cálculo de rentabilidad", new Example().value(json));
+                    if (mt.getExamples() != null) {
+                        mt.getExamples().clear();
+                    }
+                    mt.addExamples("Cálculo de rentabilidad", new Example().value(jsonRequest));
                 }
+            }
+
+            if (reporteEjemplo != null) {
+                actualizarEjemploRespuesta200(operation, reporteEjemplo, objectMapperProvider.getIfAvailable());
             }
             return operation;
         };
@@ -278,6 +319,61 @@ public class OpenApiConfig {
                 festival.getFechaInicio().format(FMT),
                 festival.getFechaFin().format(FMT),
                 rentabilidadMinima);
+    }
+
+    private ParFestivalReporte resolverParRentabilidad(
+            List<FestivalDTO> festivalesOrdenados,
+            UnidadVentaRepository unidadRepo,
+            IRentabilidadApiService rentabilidadApiService) {
+        if (festivalesOrdenados.isEmpty()) {
+            return null;
+        }
+        if (rentabilidadApiService != null) {
+            ParFestivalReporte conGanancia = buscarPrimerReporte(
+                    festivalesOrdenados, rentabilidadApiService, BigDecimal.ZERO);
+            if (conGanancia != null) {
+                return conGanancia;
+            }
+            ParFestivalReporte cualquiera = buscarPrimerReporte(
+                    festivalesOrdenados, rentabilidadApiService, null);
+            if (cualquiera != null) {
+                return cualquiera;
+            }
+        }
+        FestivalDTO festival = festivalesOrdenados.get(0);
+        return new ParFestivalReporte(festival, null);
+    }
+
+    private void actualizarEjemploRespuesta200(
+            Operation operation,
+            Object payload,
+            ObjectMapperProvider objectMapperProvider) {
+        if (operation.getResponses() == null) {
+            return;
+        }
+        ApiResponse ok = operation.getResponses().get("200");
+        if (ok == null || ok.getContent() == null) {
+            return;
+        }
+        MediaType mt = ok.getContent().get("application/json");
+        if (mt == null) {
+            return;
+        }
+        try {
+            ObjectMapper baseMapper = objectMapperProvider != null
+                    ? objectMapperProvider.jsonMapper()
+                    : new ObjectMapper();
+            String json = baseMapper.copy()
+                    .setConfig(baseMapper.getSerializationConfig().with(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY))
+                    .writerWithDefaultPrettyPrinter()
+                    .writeValueAsString(payload);
+            if (mt.getExamples() != null) {
+                mt.getExamples().clear();
+            }
+            mt.addExamples("Respuesta real", new Example().value(json));
+        } catch (JsonProcessingException ignored) {
+            // Si falla la serialización del ejemplo, conservamos el ejemplo estático del controlador.
+        }
     }
 
     private Long seleccionarUnidadIdParaEjemplo(FestivalDTO festival, UnidadVentaRepository unidadRepo) {
