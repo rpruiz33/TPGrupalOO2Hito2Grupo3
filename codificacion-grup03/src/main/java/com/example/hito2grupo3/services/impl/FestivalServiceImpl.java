@@ -3,6 +3,7 @@ package com.example.hito2grupo3.services.impl;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -257,5 +258,61 @@ public Festival actualizarFestival(Long id, FestivalDTO dto) {
         dto.calcularEstadoYDuracion();
 
         return dto;
+    }
+
+    @Override
+    @Transactional
+    public FestivalDTO crearFestivalApi(FestivalDTO request) {
+        if (request.getFechaInicio() == null || request.getFechaFin() == null) {
+            throw new IllegalArgumentException("Las fechas de inicio y fin son obligatorias.");
+        }
+        if (!request.getFechaFin().isAfter(request.getFechaInicio())) {
+            throw new IllegalArgumentException(
+                    "La fecha de finalización debe ser al menos 1 día posterior a la fecha de inicio.");
+        }
+        if (request.getTemporada() == null || request.getTemporada().isBlank()) {
+            request.setTemporada(Festival.determinarTemporada(request.getFechaInicio()));
+        }
+        Festival creado = crearFestival(request);
+        return obtenerDtoPorId(creado.getId());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<FestivalDTO> buscarFiltrados(
+            String nombre,
+            String temporada,
+            Boolean activo,
+            String estado,
+            LocalDate fechaDesde,
+            LocalDate fechaHasta,
+            Long unidadVentaId) {
+        if (fechaDesde != null && fechaHasta != null && fechaDesde.isAfter(fechaHasta)) {
+            throw new IllegalArgumentException("La fecha desde no puede ser posterior a la fecha hasta.");
+        }
+
+        String nombreNorm = normalizarFiltro(nombre);
+        String temporadaNorm = normalizarFiltro(temporada);
+        String estadoNorm = normalizarFiltro(estado);
+
+        return listarTodosDTO().stream()
+                .filter(f -> nombreNorm == null
+                        || (f.getNombre() != null && f.getNombre().toLowerCase(Locale.ROOT).contains(nombreNorm)))
+                .filter(f -> temporadaNorm == null
+                        || (f.getTemporada() != null && f.getTemporada().toLowerCase(Locale.ROOT).equals(temporadaNorm)))
+                .filter(f -> activo == null || f.isActivo() == activo)
+                .filter(f -> fechaDesde == null
+                        || (f.getFechaFin() != null && !f.getFechaFin().isBefore(fechaDesde)))
+                .filter(f -> fechaHasta == null
+                        || (f.getFechaInicio() != null && !f.getFechaInicio().isAfter(fechaHasta)))
+                .filter(f -> unidadVentaId == null
+                        || (f.getUnidadesVentaIds() != null && f.getUnidadesVentaIds().contains(unidadVentaId)))
+                .filter(f -> estadoNorm == null
+                        || (f.getEstado() != null && f.getEstado().toLowerCase(Locale.ROOT).equals(estadoNorm)))
+                .toList();
+    }
+
+    private String normalizarFiltro(String valor) {
+        return (valor == null || valor.isBlank()) ? null : valor.trim().toLowerCase(Locale.ROOT);
     }
 }

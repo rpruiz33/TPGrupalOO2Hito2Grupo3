@@ -24,13 +24,12 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.example.hito2grupo3.dto.LiquidacionDTO;
 import com.example.hito2grupo3.services.ILiquidacionService;
-import com.example.hito2grupo3.services.api.ILiquidacionApiService;
 
 @ExtendWith(MockitoExtension.class)
 class LiquidacionRestControllerTest {
 
     @Mock
-    private ILiquidacionApiService liquidacionApiService;
+        private ILiquidacionService liquidacionService;
 
     private MockMvc mockMvc;
     private LiquidacionDTO liqEjemplo;
@@ -38,7 +37,7 @@ class LiquidacionRestControllerTest {
 
     @BeforeEach
     void setUp() {
-        LiquidacionRestController controller = new LiquidacionRestController(liquidacionApiService);
+        LiquidacionRestController controller = new LiquidacionRestController(liquidacionService);
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new ApiExceptionHandler())
                 .build();
@@ -71,7 +70,7 @@ class LiquidacionRestControllerTest {
 
     @Test
     void registrarLiquidacion_retorna201() throws Exception {
-        when(liquidacionApiService.registrarLiquidaciones(any())).thenReturn(resumenEjemplo);
+        when(liquidacionService.registrarLiquidacionesApi(any())).thenReturn(resumenEjemplo);
 
         String body = """
                 {
@@ -89,7 +88,7 @@ class LiquidacionRestControllerTest {
 
     @Test
     void buscarHistorial_conMultiplesFiltros_retorna200() throws Exception {
-        when(liquidacionApiService.buscarHistorialFiltrado(
+        when(liquidacionService.buscarHistorialFiltrado(
                 eq(1L),
                 eq(1L),
                 eq("cajero@epicentro.com"),

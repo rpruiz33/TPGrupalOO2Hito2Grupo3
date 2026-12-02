@@ -18,7 +18,6 @@ import com.example.hito2grupo3.dto.ApiErrorDTO;
 import com.example.hito2grupo3.dto.LiquidacionDTO;
 import com.example.hito2grupo3.dto.api.LiquidacionRequestDTO;
 import com.example.hito2grupo3.services.ILiquidacionService;
-import com.example.hito2grupo3.services.api.ILiquidacionApiService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -38,10 +37,10 @@ import jakarta.validation.Valid;
 @Tag(name = "Liquidaciones", description = "Cálculo, registro y consulta filtrada de liquidaciones de haberes")
 public class LiquidacionRestController {
 
-    private final ILiquidacionApiService liquidacionApiService;
+    private final ILiquidacionService liquidacionService;
 
-    public LiquidacionRestController(ILiquidacionApiService liquidacionApiService) {
-        this.liquidacionApiService = liquidacionApiService;
+    public LiquidacionRestController(ILiquidacionService liquidacionService) {
+        this.liquidacionService = liquidacionService;
     }
 
     @PostMapping
@@ -119,7 +118,7 @@ public class LiquidacionRestController {
                                             }
                                             """)))
             @Valid @RequestBody LiquidacionRequestDTO request) {
-        ILiquidacionService.ResultadoLiquidacion resumen = liquidacionApiService.registrarLiquidaciones(request);
+        ILiquidacionService.ResultadoLiquidacion resumen = liquidacionService.registrarLiquidacionesApi(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(resumen);
     }
 
@@ -176,7 +175,7 @@ public class LiquidacionRestController {
             @Parameter(description = "Monto neto máximo liquidado", example = "500000")
             @RequestParam(required = false) BigDecimal montoMaximo) {
 
-        return ResponseEntity.ok(liquidacionApiService.buscarHistorialFiltrado(
+        return ResponseEntity.ok(liquidacionService.buscarHistorialFiltrado(
                 festivalId, unidadVentaId, email, rol, fechaDesde, fechaHasta, montoMinimo, montoMaximo));
     }
 }

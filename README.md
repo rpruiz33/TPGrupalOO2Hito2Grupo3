@@ -56,9 +56,8 @@ Se incorporó el módulo REST bajo el paquete `com.example.hito2grupo3.controlle
 
 | Controlador | Ruta Base | Endpoints | Filtros / Descripción | Pull Request |
 | --- | --- | --- | --- | --- |
-| `FestivalRestController` | `/api/v1/festivales` | `POST /`, `GET /` | `POST`: crea festival validando fechas y calculando temporada automáticamente. `GET`: filtra por 7 parámetros (`nombre`, `temporada`, `activo`, `estado`, `fechaDesde`, `fechaHasta`, `unidadVentaId`). | [PR a `api-rest` (rama `API-Roberto`)](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pulls) |
-| `LiquidacionRestController` | `/api/v1/liquidaciones` | `POST /`, `GET /` | `POST`: calcula y registra liquidaciones de haberes usando `SueldoProperties`. `GET`: filtra historial por 8 parámetros (`festivalId`, `unidadVentaId`, `email`, `rol`, `fechaDesde`, `fechaHasta`, `montoMinimo`, `montoMaximo`). | [PR a `api-rest` (rama `API-Roberto`)](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pulls) |
-| `RentabilidadRestController` | `/api/v1/rentabilidad` | `POST /calcular`, `GET /` | `POST /calcular`: calcula rentabilidad neta real sin fallback a cero. `GET`: filtra por 7 parámetros (`festivalId`, `unidadVentaId`, `tipoUnidad`, `temporada`, `fechaDesde`, `fechaHasta`, `rentabilidadMinima`). | [PR a `api-rest` (rama `API-Roberto`)](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pulls) |
+| `FestivalRestController` | `/api/v1/festivales` | `POST /`, `GET /` | `POST` y `GET` delegan en `IFestivalService`, reutilizando la capa de servicios existente. `POST`: crea festival validando fechas y calculando temporada automáticamente. `GET`: filtra por 7 parámetros (`nombre`, `temporada`, `activo`, `estado`, `fechaDesde`, `fechaHasta`, `unidadVentaId`). | [PR a `api-rest` (rama `API-Roberto`)](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pulls) |
+| `LiquidacionRestController` | `/api/v1/liquidaciones` | `POST /`, `GET /` | `POST` y `GET` delegan en `ILiquidacionService`, reutilizando el cálculo y la persistencia existentes. `POST`: registra liquidaciones usando `SueldoProperties`. `GET`: filtra historial por 8 parámetros (`festivalId`, `unidadVentaId`, `email`, `rol`, `fechaDesde`, `fechaHasta`, `montoMinimo`, `montoMaximo`). | [PR a `api-rest` (rama `API-Roberto`)](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pulls) |
 | `PedidoRestController` | `/api/v1/pedidos` | `POST /`, `GET /` | `POST`: registra un nuevo pedido validando que la fecha sea la del día, el festival y la unidad de venta estén vigentes, y los platos pertenezcan a la unidad. `GET`: filtra historial de pedidos por múltiples parámetros como `festivalId`, `unidadVentaId`, `fechaDesde`, `fechaHasta`, etc. | [PR a `api-rest` (rama `API-Roberto`)](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pulls) |
 
 ## Pull requests
@@ -447,14 +446,12 @@ Todos los endpoints devuelven los errores con esta estructura:
 | `FestivalRestController` | GET | `/api/v1/festivales` | Roberto Andrés Ruiz Pereira | [Ver Pull Requests](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pulls) |
 | `LiquidacionRestController` | POST | `/api/v1/liquidaciones` | Roberto Andrés Ruiz Pereira | [Ver Pull Requests](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pulls) |
 | `LiquidacionRestController` | GET | `/api/v1/liquidaciones` | Roberto Andrés Ruiz Pereira | [Ver Pull Requests](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pulls) |
-| `RentabilidadRestController` | POST | `/api/v1/rentabilidad/calcular` | Roberto Andrés Ruiz Pereira | [Ver Pull Requests](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pulls) |
-| `RentabilidadRestController` | GET | `/api/v1/rentabilidad` | Roberto Andrés Ruiz Pereira | [Ver Pull Requests](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pulls) |
 
 ### Personalización de Swagger UI (Identidad Visual UNLa)
 
 - **Hoja de estilos institucional** (`static/css/swagger-unla.css`) con paleta bordó UNLa (`#59081b` / `#820d28`), isotipo UNLa y encabezado **`Lic. Sistemas - OO2 Grupo 3`**.
-- **`OpenApiConfig`:** inyección del CSS mediante `SwaggerIndexTransformer` y generación de fechas dinámicas válidas para `POST /api/v1/rentabilidad/calcular` con `OperationCustomizer`.
-- **Ejemplos y esquemas OpenAPI 3:** anotaciones `@Schema` en `FestivalDTO`, `LiquidacionDTO` y `ReporteRentabilidadNetaDTO`, junto con ejemplos JSON diferenciados para respuestas `200`, `201`, `400` y `404`.
+- **`OpenApiConfig`:** inyección del CSS institucional mediante `SwaggerIndexTransformer` y personalización del selector de festivales disponibles en Swagger UI.
+- **Ejemplos y esquemas OpenAPI 3:** anotaciones `@Schema` en `FestivalDTO` y `LiquidacionDTO`, con ejemplos JSON para respuestas `200`, `201`, `400` y `404`.
 
 ### PedidoRestController – `/api/v1/pedidos`
 
@@ -565,7 +562,7 @@ GET /api/v1/pedidos/historial?staffId=2&unidadVentaId=1&festivalId=1&estado=A&fe
 
 **Responsable:** Roberto Andrés Ruiz Pereira
 
-Controlador REST de festivales gastronómicos (tag **Festivales** en Swagger). Reutiliza `IFestivalApiService` para delegar la creación y la búsqueda filtrada sin duplicar la lógica de negocio.
+Controlador REST de festivales gastronómicos (tag **Festivales** en Swagger). Reutiliza `IFestivalService` para delegar la creación y la búsqueda filtrada sin duplicar la lógica de negocio.
 
 #### POST `/api/v1/festivales` – Crear un festival
 
@@ -624,7 +621,7 @@ GET /api/v1/festivales?temporada=Primavera&activo=true&fechaDesde=01-11-2026&fec
 
 **Responsable:** Roberto Andrés Ruiz Pereira
 
-Controlador REST de liquidaciones de haberes (tag **Liquidaciones** en Swagger). Utiliza `ILiquidacionApiService` para calcular y registrar liquidaciones o consultar el historial persistido.
+Controlador REST de liquidaciones de haberes (tag **Liquidaciones** en Swagger). Utiliza `ILiquidacionService` para calcular, registrar y consultar liquidaciones persistidas, junto con las reglas de negocio ya existentes.
 
 #### POST `/api/v1/liquidaciones` – Calcular y registrar liquidaciones
 
@@ -687,72 +684,6 @@ GET /api/v1/liquidaciones?festivalId=1&unidadVentaId=1&rol=Cajero&fechaDesde=01-
 | 200 OK | Lista de `LiquidacionDTO` que coinciden con los filtros (puede estar vacía). |
 | 400 Bad Request | Fechas, montos o filtros inválidos (`ApiErrorDTO`). |
 | 404 Not Found | El festival o la unidad indicada no existe (`ApiErrorDTO`). |
-
-### RentabilidadRestController – `/api/v1/rentabilidad`
-
-**Responsable:** Roberto Andrés Ruiz Pereira
-
-Controlador REST de rentabilidad neta (tag **Rentabilidad Neta** en Swagger). Utiliza `IRentabilidadApiService` para calcular ingresos menos costos de platos, sueldos proporcionales y cánones proporcionales.
-
-#### POST `/api/v1/rentabilidad/calcular` – Calcular rentabilidad neta
-
-**Body (`RentabilidadRequestDTO`)**
-
-```json
-{
-  "festivalId": 1,
-  "unidadVentaId": 1,
-  "fechaDesde": "01-11-2026",
-  "fechaHasta": "15-11-2026"
-}
-```
-
-| Parámetro | Tipo | Obligatorio | Descripción |
-| --- | --- | --- | --- |
-| `festivalId` | Long | Sí | Id del festival. |
-| `unidadVentaId` | Long | Sí | Id de la unidad de venta. |
-| `fechaDesde` | `dd-MM-yyyy` | No | Fecha inicial; si se omite, usa el inicio del festival. |
-| `fechaHasta` | `dd-MM-yyyy` | No | Fecha final; si se omite, usa el fin del festival. |
-
-**Validaciones**
-- `festivalId` y `unidadVentaId` son obligatorios y deben ser positivos.
-- Las fechas deben usar el formato `dd-MM-yyyy`.
-- `fechaDesde` no puede ser posterior a `fechaHasta`.
-- El cálculo no reemplaza silenciosamente sueldos o cánones por cero ante un error de cálculo.
-
-**Respuestas**
-
-| Código | Descripción |
-| --- | --- |
-| 200 OK | Cálculo realizado y devuelto como `ReporteRentabilidadNetaDTO`. |
-| 400 Bad Request | Datos, rango de fechas o parámetros inválidos (`ApiErrorDTO`). |
-| 404 Not Found | El festival o la unidad indicada no existe (`ApiErrorDTO`). |
-
-#### GET `/api/v1/rentabilidad` – Consultar y filtrar rentabilidad neta
-
-Permite consultar análisis de rentabilidad combinando hasta siete filtros opcionales.
-
-| Parámetro | Tipo | Obligatorio | Descripción |
-| --- | --- | --- | --- |
-| `festivalId` | Long | No | Id del festival. |
-| `unidadVentaId` | Long | No | Id de la unidad de venta. |
-| `tipoUnidad` | String | No | `FoodTruck` o `PuestoDesarmable`. |
-| `temporada` | String | No | `Invierno`, `Primavera`, `Verano` u `Otoño`. |
-| `fechaDesde` | `dd-MM-yyyy` | No | Fecha mínima del período analizado. |
-| `fechaHasta` | `dd-MM-yyyy` | No | Fecha máxima del período analizado. |
-| `rentabilidadMinima` | BigDecimal | No | Rentabilidad neta mínima requerida. |
-
-Ejemplo:
-
-```text
-GET /api/v1/rentabilidad?festivalId=1&tipoUnidad=FoodTruck&temporada=Primavera&fechaDesde=01-11-2026&fechaHasta=30-11-2026&rentabilidadMinima=0
-```
-
-| Código | Descripción |
-| --- | --- |
-| 200 OK | Lista de `ReporteRentabilidadNetaDTO` que cumplen con los filtros (puede estar vacía). |
-| 400 Bad Request | Filtros inválidos, como fechas invertidas (`ApiErrorDTO`). |
-| 404 Not Found | El festival o la unidad de venta indicados no existen (`ApiErrorDTO`). |
 
 ## Estructura principal
 

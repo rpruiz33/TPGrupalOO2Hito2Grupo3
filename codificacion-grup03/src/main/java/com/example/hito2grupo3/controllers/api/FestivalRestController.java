@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.hito2grupo3.dto.ApiErrorDTO;
 import com.example.hito2grupo3.dto.FestivalDTO;
-import com.example.hito2grupo3.services.api.IFestivalApiService;
+import com.example.hito2grupo3.services.IFestivalService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -35,10 +35,10 @@ import jakarta.validation.Valid;
 @Tag(name = "Festivales", description = "Alta y consulta filtrada de festivales y temporadas")
 public class FestivalRestController {
 
-    private final IFestivalApiService festivalApiService;
+    private final IFestivalService festivalService;
 
-    public FestivalRestController(IFestivalApiService festivalApiService) {
-        this.festivalApiService = festivalApiService;
+    public FestivalRestController(IFestivalService festivalService) {
+        this.festivalService = festivalService;
     }
 
     @PostMapping
@@ -94,7 +94,7 @@ public class FestivalRestController {
                                             }
                                             """)))
             @Valid @RequestBody FestivalDTO request) {
-        FestivalDTO creado = festivalApiService.crear(request);
+        FestivalDTO creado = festivalService.crearFestivalApi(request);
         return ResponseEntity
                 .created(URI.create("/api/v1/festivales/" + creado.getId()))
                 .body(creado);
@@ -140,7 +140,7 @@ public class FestivalRestController {
             @Parameter(description = "ID de una unidad de venta habilitada en el festival", example = "1")
             @RequestParam(required = false) Long unidadVentaId) {
 
-        return ResponseEntity.ok(festivalApiService.buscarFiltrados(
+        return ResponseEntity.ok(festivalService.buscarFiltrados(
                 nombre, temporada, activo, estado, fechaDesde, fechaHasta, unidadVentaId));
     }
 }

@@ -31,5 +31,16 @@ public interface IFestivalService {
     List<Festival> buscarFestivalesActivosPorUnidadVenta(Long id);
 
     List<Festival> buscarFestivalesActivosPorUnidadVenta(Long id, LocalDate fecha);
+
+    FestivalDTO crearFestivalApi(FestivalDTO request);
+
+    List<FestivalDTO> buscarFiltrados(
+            String nombre,
+            String temporada,
+            Boolean activo,
+            String estado,
+            LocalDate fechaDesde,
+            LocalDate fechaHasta,
+            Long unidadVentaId);
 }
 
