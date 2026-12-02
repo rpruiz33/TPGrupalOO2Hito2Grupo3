@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.when;
 
 import java.lang.reflect.Method;
+import java.time.LocalDate;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -48,10 +49,8 @@ class OpenApiConfigTest {
         Method listar = FestivalRestController.class.getMethod(
                 "listarFestivales",
                 String.class, String.class, Boolean.class, String.class,
-                java.time.LocalDate.class, java.time.LocalDate.class, Long.class);
-        Method crear = FestivalRestController.class.getMethod(
-                "crearFestival",
-                FestivalDTO.class);
+                LocalDate.class, LocalDate.class, Long.class);
+        Method crear = FestivalRestController.class.getMethod("crearFestival", FestivalDTO.class);
 
         listarFestivalesMethod = new HandlerMethod(festivalController, listar);
         crearFestivalMethod = new HandlerMethod(festivalController, crear);
@@ -70,12 +69,8 @@ class OpenApiConfigTest {
 
         when(festivalService.listarTodos()).thenReturn(List.of(f1, f2, f3, f4));
 
-        Parameter nombreParam = new Parameter()
-                .name("nombre")
-                .schema(new StringSchema());
-        Parameter temporadaParam = new Parameter()
-                .name("temporada")
-                .schema(new StringSchema());
+        Parameter nombreParam = new Parameter().name("nombre").schema(new StringSchema());
+        Parameter temporadaParam = new Parameter().name("temporada").schema(new StringSchema());
         Operation operation = new Operation()
                 .addParametersItem(nombreParam)
                 .addParametersItem(temporadaParam);
@@ -94,9 +89,7 @@ class OpenApiConfigTest {
     void listarFestivales_sinFestivales_noFuerzaEnumVacio() {
         when(festivalService.listarTodos()).thenReturn(List.of());
 
-        Parameter nombreParam = new Parameter()
-                .name("nombre")
-                .schema(new StringSchema());
+        Parameter nombreParam = new Parameter().name("nombre").schema(new StringSchema());
         Operation operation = new Operation().addParametersItem(nombreParam);
 
         festivalNombreCustomizer.customize(operation, listarFestivalesMethod);
@@ -106,9 +99,7 @@ class OpenApiConfigTest {
 
     @Test
     void otraOperacion_noSeModifica() {
-        Parameter nombreParam = new Parameter()
-                .name("nombre")
-                .schema(new StringSchema());
+        Parameter nombreParam = new Parameter().name("nombre").schema(new StringSchema());
         Operation operation = new Operation().addParametersItem(nombreParam);
 
         festivalNombreCustomizer.customize(operation, crearFestivalMethod);
