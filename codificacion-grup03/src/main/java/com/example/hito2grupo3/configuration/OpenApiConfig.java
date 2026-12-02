@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import org.springdoc.core.customizers.OperationCustomizer;
+import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springdoc.core.properties.SwaggerUiConfigProperties;
 import org.springdoc.core.properties.SwaggerUiOAuthProperties;
 import org.springdoc.core.providers.ObjectMapperProvider;
@@ -43,6 +44,40 @@ public class OpenApiConfig {
                         .description("Grupo 3 - Hito 3 - Orientación a Objetos II. "
                                 + "Endpoints REST del sistema de gestión de festivales.")
                         .version("v1"));
+    }
+
+    /** Presenta las reglas de validación del festival como descripciones legibles, no como regex. */
+    @Bean
+    public OpenApiCustomizer descripcionesAmigablesFestivalCustomizer() {
+        return openApi -> {
+            if (openApi.getComponents() == null || openApi.getComponents().getSchemas() == null) {
+                return;
+            }
+
+            Schema<?> festivalSchema = openApi.getComponents().getSchemas().get("FestivalDTO");
+            if (festivalSchema == null || festivalSchema.getProperties() == null) {
+                return;
+            }
+
+            @SuppressWarnings("unchecked")
+            Schema<Object> nombreSchema = (Schema<Object>) festivalSchema.getProperties().get("nombre");
+            if (nombreSchema != null) {
+                nombreSchema.setPattern(null);
+                nombreSchema.setMinLength(null);
+                nombreSchema.setMaxLength(null);
+                nombreSchema.setDescription(
+                        "Ingresá un nombre de 3 a 100 caracteres. Se permiten letras, números, espacios y signos de puntuación habituales.");
+            }
+
+            @SuppressWarnings("unchecked")
+            Schema<Object> temporadaSchema = (Schema<Object>) festivalSchema.getProperties().get("temporada");
+            if (temporadaSchema != null) {
+                temporadaSchema.setPattern(null);
+                temporadaSchema.setMinLength(null);
+                temporadaSchema.setDescription(
+                        "Seleccioná una estación: Invierno, Primavera, Verano u Otoño.");
+            }
+        };
     }
 
     /**

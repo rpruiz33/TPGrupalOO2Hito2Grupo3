@@ -426,3 +426,19 @@ body,
 .swagger-ui section.models svg {
   fill: var(--unla-bordo-fondo) !important;
 }
+
+/* Descripciones de propiedades dentro del esquema del body (fondo oscuro). */
+.swagger-ui .opblock-body .model-box .markdown,
+.swagger-ui .opblock-body .model-box .markdown p,
+.swagger-ui .opblock-body .model-box .renderedMarkdown,
+.swagger-ui .opblock-body .model-box .renderedMarkdown p,
+.swagger-ui .opblock-body .json-schema-2020-12__description,
+.swagger-ui .opblock-body .json-schema-2020-12__description p {
+  color: var(--unla-blanco) !important;
+}
+
+/* Ejemplos y valores del modelo también aparecen sobre el panel oscuro. */
+.swagger-ui .opblock-body .json-schema-2020-12-json-viewer,
+.swagger-ui .opblock-body .json-schema-2020-12-json-viewer * {
+  color: var(--unla-blanco) !important;
+}

@@ -35,12 +35,12 @@ public class FestivalDTO {
     @NotBlank(message = "El nombre del festival es obligatorio")
     @Size(min = 3, max = 100, message = "El nombre debe tener entre 3 y 100 caracteres")
     @Pattern(regexp = "^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\\s,.'()\\-]+$", message = "El nombre contiene caracteres no permitidos")
-    @Schema(description = "Nombre del festival", example = "Epicentro Gourmet Primavera 2026")
+    @Schema(description = "Ingresá un nombre de 3 a 100 caracteres. Se permiten letras, números, espacios y signos de puntuación habituales.", example = "Epicentro Gourmet Primavera 2026")
     private String nombre;
 
     @NotBlank(message = "La temporada es obligatoria")
     @Pattern(regexp = "Invierno|Primavera|Verano|Otoño", message = "La temporada debe ser Invierno, Primavera, Verano u Otoño")
-    @Schema(description = "Temporada del festival", example = "Primavera", allowableValues = { "Invierno", "Primavera", "Verano", "Otoño" })
+    @Schema(description = "Seleccioná la estación correspondiente al festival: Invierno, Primavera, Verano u Otoño.", example = "Primavera", allowableValues = { "Invierno", "Primavera", "Verano", "Otoño" })
     private String temporada;
 
     @NotNull(message = "La fecha de inicio es obligatoria")

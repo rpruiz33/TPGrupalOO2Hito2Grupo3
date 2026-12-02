@@ -21,18 +21,18 @@ public class LiquidacionRequestDTO {
 
     @NotNull(message = "El ID del festival es obligatorio")
     @Positive(message = "El ID del festival debe ser positivo")
-    @Schema(description = "ID del festival a liquidar", example = "1")
+    @Schema(description = "Elegí el festival para el que querés calcular y registrar las liquidaciones.", example = "1")
     private Long festivalId;
 
     @Positive(message = "El ID de la unidad de venta debe ser positivo")
-    @Schema(description = "ID de la unidad de venta (opcional si se liquida todo el festival o por email)", example = "1")
+    @Schema(description = "Opcional. Indicá una unidad para limitar el cálculo; si lo dejás vacío, se considerarán todas las unidades del festival.", example = "1")
     private Long unidadVentaId;
 
     @Email(message = "El email del empleado debe tener un formato válido")
-    @Schema(description = "Email exacto del empleado a liquidar (opcional)", example = "cajero@epicentro.com")
+    @Schema(description = "Opcional. Ingresá el correo completo del empleado si querés calcular solo su liquidación.", example = "cajero@epicentro.com")
     private String emailEmpleado;
 
-    @Schema(description = "Código comercial de la unidad de venta (opcional)", example = "FT-0000001")
+    @Schema(description = "Opcional. Ingresá el código comercial de la unidad para identificarla.", example = "FT-0000001")
     private String codigoUnidad;
 }
 

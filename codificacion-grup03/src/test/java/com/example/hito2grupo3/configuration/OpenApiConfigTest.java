@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springdoc.core.customizers.OperationCustomizer;
 import org.springframework.beans.factory.support.StaticListableBeanFactory;
 import org.springframework.web.method.HandlerMethod;
@@ -23,6 +24,10 @@ import com.example.hito2grupo3.entities.Festival;
 import com.example.hito2grupo3.services.IFestivalService;
 
 import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.media.ObjectSchema;
+import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 
@@ -106,4 +111,37 @@ class OpenApiConfigTest {
 
         assertNull(nombreParam.getSchema().getEnum());
     }
+
+        @Test
+        void esquemaFestival_muestraValidacionesComoTextoLegible() {
+        Schema<String> nombre = new StringSchema()
+            .pattern("^[a-zA-Z]+$")
+            .minLength(3)
+            .maxLength(100);
+        Schema<String> temporada = new StringSchema()
+            .pattern("Invierno|Primavera|Verano|Otoño")
+            .minLength(1);
+        ObjectSchema festival = new ObjectSchema()
+            .addProperty("nombre", nombre)
+            .addProperty("temporada", temporada);
+        OpenAPI openApi = new OpenAPI().components(
+            new Components().addSchemas("FestivalDTO", festival));
+
+        OpenApiCustomizer customizer = new OpenApiConfig().descripcionesAmigablesFestivalCustomizer();
+        customizer.customise(openApi);
+
+        Schema<?> nombreResultante = (Schema<?>) festival.getProperties().get("nombre");
+        Schema<?> temporadaResultante = (Schema<?>) festival.getProperties().get("temporada");
+        assertNull(nombreResultante.getPattern());
+        assertNull(nombreResultante.getMinLength());
+        assertNull(nombreResultante.getMaxLength());
+        assertEquals(
+            "Ingresá un nombre de 3 a 100 caracteres. Se permiten letras, números, espacios y signos de puntuación habituales.",
+            nombreResultante.getDescription());
+        assertNull(temporadaResultante.getPattern());
+        assertNull(temporadaResultante.getMinLength());
+        assertEquals(
+            "Seleccioná una estación: Invierno, Primavera, Verano u Otoño.",
+            temporadaResultante.getDescription());
+        }
 }
