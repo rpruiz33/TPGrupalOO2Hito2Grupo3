@@ -48,7 +48,22 @@ public class FestivalRestController {
                     + "y temporada (Invierno, Primavera, Verano, Otoño).")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Festival creado correctamente",
-                    content = @Content(schema = @Schema(implementation = FestivalDTO.class))),
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = FestivalDTO.class),
+                            examples = @ExampleObject(value = """
+                                    {
+                                      "id": 4,
+                                      "nombre": "Epicentro Gourmet Primavera 2026",
+                                      "temporada": "Primavera",
+                                      "fechaInicio": "2026-11-01",
+                                      "fechaFin": "2026-11-15",
+                                      "unidadesVentaIds": [1, 2],
+                                      "cantidadUnidades": 2,
+                                      "activo": true,
+                                      "estado": "Próximo",
+                                      "diasDuracion": 15
+                                    }"""))),
             @ApiResponse(responseCode = "400", description = "Datos inválidos o rango de fechas incorrecto",
                     content = @Content(schema = @Schema(implementation = ApiErrorDTO.class),
                             examples = @ExampleObject(value = """
@@ -104,7 +119,7 @@ public class FestivalRestController {
                                     }""")))
     })
     public ResponseEntity<List<FestivalDTO>> listarFestivales(
-            @Parameter(description = "Búsqueda parcial por nombre del festival", example = "Epicentro")
+            @Parameter(description = "Nombre del festival disponible")
             @RequestParam(required = false) String nombre,
 
             @Parameter(description = "Temporada climática", schema = @Schema(allowableValues = { "Invierno", "Primavera", "Verano", "Otoño" }))

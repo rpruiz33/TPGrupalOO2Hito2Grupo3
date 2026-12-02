@@ -4,6 +4,8 @@ import com.example.hito2grupo3.dto.LiquidacionDTO;
 import com.example.hito2grupo3.entities.Festival;
 import com.example.hito2grupo3.entities.UnidadVenta;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -71,10 +73,11 @@ public interface ILiquidacionService {
             boolean esAdmin,
             boolean esResponsable);
 
+    @Schema(description = "Resumen de liquidación de haberes calculada")
     record ResultadoLiquidacion(
-            String unidad,
-            long diasFestival,
-            Set<LiquidacionDTO> liquidaciones,
-            BigDecimal totalGeneral) {
+            @Schema(description = "Unidad de venta o alcance liquidado", example = "La Burguesa") String unidad,
+            @Schema(description = "Cantidad de días del festival", example = "15") long diasFestival,
+            @Schema(description = "Detalle de liquidaciones por empleado") Set<LiquidacionDTO> liquidaciones,
+            @Schema(description = "Monto total general liquidado", example = "198000.00") BigDecimal totalGeneral) {
     }
 }

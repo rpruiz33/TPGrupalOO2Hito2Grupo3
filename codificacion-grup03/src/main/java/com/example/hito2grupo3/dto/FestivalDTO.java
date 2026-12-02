@@ -8,6 +8,7 @@ import java.util.Set;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import com.example.hito2grupo3.entities.Festival;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -28,7 +29,7 @@ import lombok.Setter;
 @Schema(description = "Datos del festival gastronómico")
 public class FestivalDTO {
 
-    @Schema(description = "ID del festival (autogenerado)", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "ID del festival (autogenerado)", example = "1", accessMode = Schema.AccessMode.READ_ONLY)
     private Long id;
 
     @NotBlank(message = "El nombre del festival es obligatorio")
@@ -55,19 +56,20 @@ public class FestivalDTO {
     @Schema(description = "IDs de las unidades de venta participantes", example = "[1, 2]")
     private Set<Long> unidadesVentaIds = new HashSet<>();
 
-    @Schema(description = "Cantidad de unidades participantes", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "Cantidad de unidades participantes", example = "2", accessMode = Schema.AccessMode.READ_ONLY)
     private int cantidadUnidades;
 
-    @Schema(description = "Estado lógico del festival", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "Estado lógico del festival", example = "true", accessMode = Schema.AccessMode.READ_ONLY)
     private boolean activo = true;
 
-    @Schema(description = "Estado operativo calculado", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "Estado operativo calculado", example = "Próximo", accessMode = Schema.AccessMode.READ_ONLY)
     private String estado;
 
-    @Schema(description = "Duración en días", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "Duración en días", example = "15", accessMode = Schema.AccessMode.READ_ONLY)
     private long diasDuracion;
 
     @AssertTrue(message = "La fecha de inicio debe ser anterior o igual a la fecha de finalización")
+    @JsonIgnore
     @Schema(hidden = true)
     public boolean isRangoFechasValido() {
         if (fechaInicio == null || fechaFin == null) {
