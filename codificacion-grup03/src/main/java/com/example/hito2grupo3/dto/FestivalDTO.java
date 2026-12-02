@@ -11,6 +11,7 @@ import com.example.hito2grupo3.entities.Festival;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -54,7 +55,8 @@ public class FestivalDTO {
     private LocalDate fechaFin;
 
     @Schema(description = "IDs de las unidades de venta participantes", example = "[1, 2]")
-    private Set<Long> unidadesVentaIds = new HashSet<>();
+        private Set<@NotNull(message = "Cada identificador de unidad es obligatorio")
+            @Positive(message = "Cada identificador de unidad debe ser un entero positivo") Long> unidadesVentaIds = new HashSet<>();
 
     @Schema(description = "Cantidad de unidades participantes", example = "2", accessMode = Schema.AccessMode.READ_ONLY)
     private int cantidadUnidades;
@@ -68,14 +70,14 @@ public class FestivalDTO {
     @Schema(description = "Duración en días", example = "15", accessMode = Schema.AccessMode.READ_ONLY)
     private long diasDuracion;
 
-    @AssertTrue(message = "La fecha de inicio debe ser anterior o igual a la fecha de finalización")
+    @AssertTrue(message = "La fecha de fin debe ser posterior a la fecha de inicio")
     @JsonIgnore
     @Schema(hidden = true)
     public boolean isRangoFechasValido() {
         if (fechaInicio == null || fechaFin == null) {
             return true;
         }
-        return !fechaInicio.isAfter(fechaFin);
+        return fechaFin.isAfter(fechaInicio);
     }
 
     public FestivalDTO(Long id, String nombre, String temporada, LocalDate fechaInicio, LocalDate fechaFin) {

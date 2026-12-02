@@ -263,6 +263,9 @@ public Festival actualizarFestival(Long id, FestivalDTO dto) {
     @Override
     @Transactional
     public FestivalDTO crearFestivalApi(FestivalDTO request) {
+        if (request == null) {
+            throw new IllegalArgumentException("Debés enviar los datos del festival.");
+        }
         if (request.getFechaInicio() == null || request.getFechaFin() == null) {
             throw new IllegalArgumentException("Las fechas de inicio y fin son obligatorias.");
         }
@@ -272,6 +275,17 @@ public Festival actualizarFestival(Long id, FestivalDTO dto) {
         }
         if (request.getTemporada() == null || request.getTemporada().isBlank()) {
             request.setTemporada(Festival.determinarTemporada(request.getFechaInicio()));
+        }
+        if (request.getUnidadesVentaIds() != null && !request.getUnidadesVentaIds().isEmpty()) {
+            List<UnidadVenta> unidades = unidadVentaRepository.findAllById(request.getUnidadesVentaIds());
+            if (unidades.size() != request.getUnidadesVentaIds().size()) {
+                throw new IllegalArgumentException(
+                        "Todas las unidades indicadas deben existir.");
+            }
+            if (unidades.stream().anyMatch(unidad -> !unidad.isActivo())) {
+                throw new IllegalArgumentException(
+                        "No se pueden asociar unidades de venta dadas de baja.");
+            }
         }
         Festival creado = crearFestival(request);
         return obtenerDtoPorId(creado.getId());

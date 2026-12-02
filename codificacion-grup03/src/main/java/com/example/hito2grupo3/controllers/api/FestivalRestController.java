@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
 
 import com.example.hito2grupo3.dto.ApiErrorDTO;
 import com.example.hito2grupo3.dto.FestivalDTO;
@@ -26,11 +27,15 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 /**
  * Hito 3 - API REST de Festivales Gastronómicos (rpruiz33).
  */
 @RestController
+@Validated
 @RequestMapping(value = "/api/v1/festivales", produces = "application/json")
 @Tag(name = "Festivales", description = "Alta y consulta filtrada de festivales y temporadas")
 public class FestivalRestController {
@@ -119,16 +124,19 @@ public class FestivalRestController {
                                     }""")))
     })
     public ResponseEntity<List<FestivalDTO>> listarFestivales(
-            @Parameter(description = "Nombre del festival disponible")
+            @Parameter(description = "Búsqueda parcial por nombre (máximo 100 caracteres)", example = "Epicentro")
+            @Size(max = 100, message = "El nombre del festival no puede superar los 100 caracteres")
             @RequestParam(required = false) String nombre,
 
             @Parameter(description = "Temporada climática", schema = @Schema(allowableValues = { "Invierno", "Primavera", "Verano", "Otoño" }))
+            @Pattern(regexp = "(?i)^(Invierno|Primavera|Verano|Otoño)$", message = "La temporada debe ser Invierno, Primavera, Verano u Otoño")
             @RequestParam(required = false) String temporada,
 
             @Parameter(description = "Estado lógico en el sistema (true = activo, false = dado de baja)", example = "true")
             @RequestParam(required = false) Boolean activo,
 
             @Parameter(description = "Estado operativo calculado", schema = @Schema(allowableValues = { "En curso", "Próximo", "Finalizado", "Dado de baja" }))
+            @Pattern(regexp = "(?i)^(En curso|Próximo|Finalizado|Dado de baja)$", message = "El estado debe ser En curso, Próximo, Finalizado o Dado de baja")
             @RequestParam(required = false) String estado,
 
             @Parameter(description = "Fecha mínima de vigencia (dd-MM-yyyy)", example = "01-01-2026")
@@ -137,7 +145,8 @@ public class FestivalRestController {
             @Parameter(description = "Fecha máxima de vigencia (dd-MM-yyyy)", example = "31-12-2026")
             @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate fechaHasta,
 
-            @Parameter(description = "ID de una unidad de venta habilitada en el festival", example = "1")
+            @Parameter(description = "ID entero positivo de una unidad de venta habilitada en el festival", example = "1")
+            @Positive(message = "El ID de la unidad de venta debe ser un entero positivo")
             @RequestParam(required = false) Long unidadVentaId) {
 
         return ResponseEntity.ok(festivalService.buscarFiltrados(

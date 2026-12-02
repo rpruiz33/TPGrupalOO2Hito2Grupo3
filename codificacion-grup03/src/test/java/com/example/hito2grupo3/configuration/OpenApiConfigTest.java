@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.when;
 
 import java.lang.reflect.Method;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -26,6 +27,7 @@ import com.example.hito2grupo3.services.IFestivalService;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
@@ -114,16 +116,16 @@ class OpenApiConfigTest {
 
         @Test
         void esquemaFestival_muestraValidacionesComoTextoLegible() {
-        Schema<String> nombre = new StringSchema()
-            .pattern("^[a-zA-Z]+$")
-            .minLength(3)
-            .maxLength(100);
-        Schema<String> temporada = new StringSchema()
-            .pattern("Invierno|Primavera|Verano|Otoño")
-            .minLength(1);
-        ObjectSchema festival = new ObjectSchema()
-            .addProperty("nombre", nombre)
-            .addProperty("temporada", temporada);
+        Schema<String> nombre = new StringSchema();
+        nombre.setPattern("^[a-zA-Z]+$");
+        nombre.setMinLength(3);
+        nombre.setMaxLength(100);
+        Schema<String> temporada = new StringSchema();
+        temporada.setPattern("Invierno|Primavera|Verano|Otoño");
+        temporada.setMinLength(1);
+        ObjectSchema festival = new ObjectSchema();
+        festival.addProperty("nombre", nombre);
+        festival.addProperty("temporada", temporada);
         OpenAPI openApi = new OpenAPI().components(
             new Components().addSchemas("FestivalDTO", festival));
 
@@ -133,15 +135,72 @@ class OpenApiConfigTest {
         Schema<?> nombreResultante = (Schema<?>) festival.getProperties().get("nombre");
         Schema<?> temporadaResultante = (Schema<?>) festival.getProperties().get("temporada");
         assertNull(nombreResultante.getPattern());
-        assertNull(nombreResultante.getMinLength());
-        assertNull(nombreResultante.getMaxLength());
+        assertEquals(3, nombreResultante.getMinLength());
+        assertEquals(100, nombreResultante.getMaxLength());
         assertEquals(
             "Ingresá un nombre de 3 a 100 caracteres. Se permiten letras, números, espacios y signos de puntuación habituales.",
             nombreResultante.getDescription());
         assertNull(temporadaResultante.getPattern());
-        assertNull(temporadaResultante.getMinLength());
+        assertEquals(1, temporadaResultante.getMinLength());
         assertEquals(
             "Seleccioná una estación: Invierno, Primavera, Verano u Otoño.",
             temporadaResultante.getDescription());
         }
+
+        @Test
+        void parametrosGet_muestranFormatoYValidacionesEsperadas() {
+        Parameter fechaDesde = new Parameter().name("fechaDesde")
+            .schema(new StringSchema().format("date"));
+        Parameter fechaHasta = new Parameter().name("fechaHasta")
+            .schema(new StringSchema().format("date"));
+        Parameter temporada = new Parameter().name("temporada")
+            .schema(new StringSchema().pattern("(?i)^(Invierno|Primavera)$"));
+        Operation getFestivales = new Operation()
+            .addParametersItem(fechaDesde)
+            .addParametersItem(fechaHasta)
+            .addParametersItem(temporada);
+        OpenAPI openApi = new OpenAPI().path("/api/v1/festivales", new PathItem().get(getFestivales));
+
+        new OpenApiConfig().descripcionesAmigablesFestivalCustomizer().customise(openApi);
+
+        assertNull(fechaDesde.getSchema().getFormat());
+        assertEquals("^\\d{2}-\\d{2}-\\d{4}$", fechaDesde.getSchema().getPattern());
+        assertEquals(10, fechaDesde.getSchema().getMinLength());
+        assertEquals("01-11-2026", fechaDesde.getExample());
+        assertNull(temporada.getSchema().getPattern());
+        }
+
+    @Test
+    void schemasPost_publicanLimitesDeNombreEIdsPositivos() {
+        Schema<String> nombre = new StringSchema();
+        nombre.setPattern("^[a-zA-Z]+$");
+        nombre.setMinLength(3);
+        nombre.setMaxLength(100);
+
+        Schema<Object> idUnidad = new Schema<>();
+        idUnidad.setType("integer");
+        Schema<Object> unidades = new Schema<>();
+        unidades.setType("array");
+        unidades.setItems(idUnidad);
+
+        ObjectSchema festival = new ObjectSchema();
+        festival.addProperty("nombre", nombre);
+        festival.addProperty("unidadesVentaIds", unidades);
+
+        Schema<Object> festivalId = new Schema<>();
+        festivalId.setType("integer");
+        ObjectSchema liquidacion = new ObjectSchema();
+        liquidacion.addProperty("festivalId", festivalId);
+
+        OpenAPI openApi = new OpenAPI().components(new Components()
+                .addSchemas("FestivalDTO", festival)
+                .addSchemas("LiquidacionRequestDTO", liquidacion));
+
+        new OpenApiConfig().descripcionesAmigablesFestivalCustomizer().customise(openApi);
+
+        assertEquals(3, nombre.getMinLength());
+        assertEquals(100, nombre.getMaxLength());
+        assertEquals(BigDecimal.ONE, idUnidad.getMinimum());
+        assertEquals(BigDecimal.ONE, festivalId.getMinimum());
+    }
 }
