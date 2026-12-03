@@ -96,7 +96,7 @@ public class RegistroUnidadVentaServiceImpl implements IRegistroUnidadVentaServi
 
     @Override
     @Transactional
-    public void registrar(
+    public UnidadVenta registrar(
             String nombreComercial,
             BigDecimal superficieM2,
             String tipoUnidad,
@@ -320,8 +320,15 @@ public class RegistroUnidadVentaServiceImpl implements IRegistroUnidadVentaServi
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No hay un festival activo para asociar la unidad de venta."));
 
-        unidadVentaRepository.save(unidad);
-        festivalActivo.getUnidadesVentaHabilitadas().add(unidad);
+        UnidadVenta unidadGuardada = unidadVentaRepository.save(unidad);
+
+        festivalActivo.getUnidadesVentaHabilitadas().add(unidadGuardada);
         festivalRepository.save(festivalActivo);
+
+        // Inicializar los datos del responsable antes de finalizar la transacción.
+        unidadGuardada.getResponsable().getNombre();
+        unidadGuardada.getResponsable().getApellido();
+
+        return unidadGuardada;
     }
 }
