@@ -22,20 +22,20 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.example.hito2grupo3.dto.FestivalDTO;
-import com.example.hito2grupo3.services.api.IFestivalApiService;
+import com.example.hito2grupo3.services.IFestivalService;
 
 @ExtendWith(MockitoExtension.class)
 class FestivalRestControllerTest {
 
     @Mock
-    private IFestivalApiService festivalApiService;
+        private IFestivalService festivalService;
 
     private MockMvc mockMvc;
     private FestivalDTO festivalEjemplo;
 
     @BeforeEach
     void setUp() {
-        FestivalRestController controller = new FestivalRestController(festivalApiService);
+        FestivalRestController controller = new FestivalRestController(festivalService);
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new ApiExceptionHandler())
                 .build();
@@ -50,7 +50,7 @@ class FestivalRestControllerTest {
 
     @Test
     void crearFestival_retorna201YLocation() throws Exception {
-        when(festivalApiService.crear(any())).thenReturn(festivalEjemplo);
+        when(festivalService.crearFestivalApi(any())).thenReturn(festivalEjemplo);
 
         String body = """
                 {
@@ -91,7 +91,7 @@ class FestivalRestControllerTest {
 
     @Test
     void listarFestivales_conMultiplesFiltros_retorna200() throws Exception {
-        when(festivalApiService.buscarFiltrados(
+        when(festivalService.buscarFiltrados(
                 eq("Epicentro"),
                 eq("Primavera"),
                 eq(true),

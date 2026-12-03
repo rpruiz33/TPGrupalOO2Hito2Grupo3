@@ -2,38 +2,34 @@ package com.example.hito2grupo3.configuration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.when;
 
 import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springdoc.core.customizers.OperationCustomizer;
 import org.springframework.beans.factory.support.StaticListableBeanFactory;
 import org.springframework.web.method.HandlerMethod;
 
 import com.example.hito2grupo3.controllers.api.FestivalRestController;
-import com.example.hito2grupo3.controllers.api.RentabilidadRestController;
 import com.example.hito2grupo3.dto.FestivalDTO;
-import com.example.hito2grupo3.dto.ReporteRentabilidadNetaDTO;
 import com.example.hito2grupo3.entities.Festival;
-import com.example.hito2grupo3.entities.FoodTruck;
-import com.example.hito2grupo3.repositories.UnidadVentaRepository;
 import com.example.hito2grupo3.services.IFestivalService;
-import com.example.hito2grupo3.services.api.IFestivalApiService;
-import com.example.hito2grupo3.services.api.IRentabilidadApiService;
 
 import io.swagger.v3.oas.models.Operation;
-import io.swagger.v3.oas.models.media.IntegerSchema;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.media.ObjectSchema;
+import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 
@@ -43,54 +39,28 @@ class OpenApiConfigTest {
     @Mock
     private IFestivalService festivalService;
 
-    @Mock
-    private IFestivalApiService festivalApiService;
-
-    @Mock
-    private IRentabilidadApiService rentabilidadApiService;
-
-    @Mock
-    private UnidadVentaRepository unidadVentaRepository;
-
     private OperationCustomizer festivalNombreCustomizer;
-    private OperationCustomizer rentabilidadConsultaCustomizer;
     private HandlerMethod listarFestivalesMethod;
     private HandlerMethod crearFestivalMethod;
-    private HandlerMethod consultarRentabilidadMethod;
 
     @BeforeEach
     void setUp() throws NoSuchMethodException {
         StaticListableBeanFactory beanFactory = new StaticListableBeanFactory();
         beanFactory.addBean("festivalService", festivalService);
-        beanFactory.addBean("unidadVentaRepository", unidadVentaRepository);
-        beanFactory.addBean("rentabilidadApiService", rentabilidadApiService);
 
         OpenApiConfig config = new OpenApiConfig();
         festivalNombreCustomizer = config.festivalNombreSelectCustomizer(
                 beanFactory.getBeanProvider(IFestivalService.class));
-        rentabilidadConsultaCustomizer = config.rentabilidadConsultaEjemploCustomizer(
-                beanFactory.getBeanProvider(IFestivalService.class),
-                beanFactory.getBeanProvider(UnidadVentaRepository.class),
-                beanFactory.getBeanProvider(IRentabilidadApiService.class));
 
-        FestivalRestController festivalController = new FestivalRestController(festivalApiService);
+        FestivalRestController festivalController = new FestivalRestController(festivalService);
         Method listar = FestivalRestController.class.getMethod(
                 "listarFestivales",
                 String.class, String.class, Boolean.class, String.class,
                 LocalDate.class, LocalDate.class, Long.class);
-        Method crear = FestivalRestController.class.getMethod(
-                "crearFestival",
-                FestivalDTO.class);
-
-        RentabilidadRestController rentabilidadController = new RentabilidadRestController(rentabilidadApiService);
-        Method consultarRentabilidad = RentabilidadRestController.class.getMethod(
-                "consultarRentabilidad",
-                Long.class, Long.class, String.class, String.class,
-                LocalDate.class, LocalDate.class, BigDecimal.class);
+        Method crear = FestivalRestController.class.getMethod("crearFestival", FestivalDTO.class);
 
         listarFestivalesMethod = new HandlerMethod(festivalController, listar);
         crearFestivalMethod = new HandlerMethod(festivalController, crear);
-        consultarRentabilidadMethod = new HandlerMethod(rentabilidadController, consultarRentabilidad);
     }
 
     @Test
@@ -106,12 +76,8 @@ class OpenApiConfigTest {
 
         when(festivalService.listarTodos()).thenReturn(List.of(f1, f2, f3, f4));
 
-        Parameter nombreParam = new Parameter()
-                .name("nombre")
-                .schema(new StringSchema());
-        Parameter temporadaParam = new Parameter()
-                .name("temporada")
-                .schema(new StringSchema());
+        Parameter nombreParam = new Parameter().name("nombre").schema(new StringSchema());
+        Parameter temporadaParam = new Parameter().name("temporada").schema(new StringSchema());
         Operation operation = new Operation()
                 .addParametersItem(nombreParam)
                 .addParametersItem(temporadaParam);
@@ -130,9 +96,7 @@ class OpenApiConfigTest {
     void listarFestivales_sinFestivales_noFuerzaEnumVacio() {
         when(festivalService.listarTodos()).thenReturn(List.of());
 
-        Parameter nombreParam = new Parameter()
-                .name("nombre")
-                .schema(new StringSchema());
+        Parameter nombreParam = new Parameter().name("nombre").schema(new StringSchema());
         Operation operation = new Operation().addParametersItem(nombreParam);
 
         festivalNombreCustomizer.customize(operation, listarFestivalesMethod);
@@ -142,9 +106,7 @@ class OpenApiConfigTest {
 
     @Test
     void otraOperacion_noSeModifica() {
-        Parameter nombreParam = new Parameter()
-                .name("nombre")
-                .schema(new StringSchema());
+        Parameter nombreParam = new Parameter().name("nombre").schema(new StringSchema());
         Operation operation = new Operation().addParametersItem(nombreParam);
 
         festivalNombreCustomizer.customize(operation, crearFestivalMethod);
@@ -152,132 +114,93 @@ class OpenApiConfigTest {
         assertNull(nombreParam.getSchema().getEnum());
     }
 
-    @Test
-    void consultarRentabilidad_priorizaFestivalEnCursoYUnidadConRentabilidadPositiva() {
-        FestivalDTO festivalViejo = new FestivalDTO(
-                3L,
-                "Edicion Anual",
-                "Primavera",
-                LocalDate.of(2025, 11, 1),
-                LocalDate.of(2025, 11, 20));
-        festivalViejo.setUnidadesVentaIds(Set.of(1L));
+        @Test
+        void esquemaFestival_muestraValidacionesComoTextoLegible() {
+        Schema<String> nombre = new StringSchema();
+        nombre.setPattern("^[a-zA-Z]+$");
+        nombre.setMinLength(3);
+        nombre.setMaxLength(100);
+        Schema<String> temporada = new StringSchema();
+        temporada.setPattern("Invierno|Primavera|Verano|Otoño");
+        temporada.setMinLength(1);
+        ObjectSchema festival = new ObjectSchema();
+        festival.addProperty("nombre", nombre);
+        festival.addProperty("temporada", temporada);
+        OpenAPI openApi = new OpenAPI().components(
+            new Components().addSchemas("FestivalDTO", festival));
 
-        FestivalDTO festivalActual = new FestivalDTO(
-                1L,
-                "Edicion Actual",
-                "Primavera",
-                LocalDate.now().minusDays(10),
-                LocalDate.now().plusDays(15));
-        festivalActual.setUnidadesVentaIds(Set.of(4L));
+        OpenApiCustomizer customizer = new OpenApiConfig().descripcionesAmigablesFestivalCustomizer();
+        customizer.customise(openApi);
 
-        ReporteRentabilidadNetaDTO reportePositivo = new ReporteRentabilidadNetaDTO(
-                1L, "Edicion Actual", 4L, "Unit 4", "FT-4", "FoodTruck",
-                new BigDecimal("500000"), new BigDecimal("100000"),
-                new BigDecimal("50000"), new BigDecimal("5000"),
-                new BigDecimal("155000"), new BigDecimal("345000"), 20L, "periodo");
+        Schema<?> nombreResultante = (Schema<?>) festival.getProperties().get("nombre");
+        Schema<?> temporadaResultante = (Schema<?>) festival.getProperties().get("temporada");
+        assertNull(nombreResultante.getPattern());
+        assertEquals(3, nombreResultante.getMinLength());
+        assertEquals(100, nombreResultante.getMaxLength());
+        assertEquals(
+            "Ingresá un nombre de 3 a 100 caracteres. Se permiten letras, números, espacios y signos de puntuación habituales.",
+            nombreResultante.getDescription());
+        assertNull(temporadaResultante.getPattern());
+        assertEquals(1, temporadaResultante.getMinLength());
+        assertEquals(
+            "Seleccioná una estación: Invierno, Primavera, Verano u Otoño.",
+            temporadaResultante.getDescription());
+        }
 
-        when(festivalService.listarTodosDTO()).thenReturn(List.of(festivalViejo, festivalActual));
-        when(rentabilidadApiService.buscarRentabilidadFiltrada(
-                eq(1L), isNull(), isNull(), isNull(),
-                eq(festivalActual.getFechaInicio()), eq(festivalActual.getFechaFin()), eq(BigDecimal.ZERO)))
-                .thenReturn(List.of(reportePositivo));
+        @Test
+        void parametrosGet_muestranFormatoYValidacionesEsperadas() {
+        Parameter fechaDesde = new Parameter().name("fechaDesde")
+            .schema(new StringSchema().format("date"));
+        Parameter fechaHasta = new Parameter().name("fechaHasta")
+            .schema(new StringSchema().format("date"));
+        Parameter temporada = new Parameter().name("temporada")
+            .schema(new StringSchema().pattern("(?i)^(Invierno|Primavera)$"));
+        Operation getFestivales = new Operation()
+            .addParametersItem(fechaDesde)
+            .addParametersItem(fechaHasta)
+            .addParametersItem(temporada);
+        OpenAPI openApi = new OpenAPI().path("/api/v1/festivales", new PathItem().get(getFestivales));
 
-        Operation operation = crearOperacionRentabilidad();
-        rentabilidadConsultaCustomizer.customize(operation, consultarRentabilidadMethod);
+        new OpenApiConfig().descripcionesAmigablesFestivalCustomizer().customise(openApi);
 
-        assertEquals("1", obtenerEjemplo(operation, "festivalId"));
-        assertEquals("4", obtenerEjemplo(operation, "unidadVentaId"));
-        assertEquals("0", obtenerEjemplo(operation, "rentabilidadMinima"));
-    }
-
-    @Test
-    void consultarRentabilidad_siTodasTienenPerdida_limpiaRentabilidadMinimaParaRetornarDatos() {
-        FestivalDTO fest = new FestivalDTO(
-                2L,
-                "Festival Con Perdida",
-                "Verano",
-                LocalDate.of(2026, 12, 1),
-                LocalDate.of(2026, 12, 10));
-        fest.setUnidadesVentaIds(Set.of(5L));
-
-        ReporteRentabilidadNetaDTO reporteNegativo = new ReporteRentabilidadNetaDTO(
-                2L, "Festival Con Perdida", 5L, "Unit 5", "FT-5", "FoodTruck",
-                new BigDecimal("10000"), new BigDecimal("5000"),
-                new BigDecimal("50000"), new BigDecimal("5000"),
-                new BigDecimal("60000"), new BigDecimal("-50000"), 1L, "periodo");
-
-        when(festivalService.listarTodosDTO()).thenReturn(List.of(fest));
-        when(rentabilidadApiService.buscarRentabilidadFiltrada(
-                eq(2L), isNull(), isNull(), isNull(),
-                eq(fest.getFechaInicio()), eq(fest.getFechaFin()), eq(BigDecimal.ZERO)))
-                .thenReturn(List.of());
-        when(rentabilidadApiService.buscarRentabilidadFiltrada(
-                eq(2L), isNull(), isNull(), isNull(),
-                eq(fest.getFechaInicio()), eq(fest.getFechaFin()), isNull()))
-                .thenReturn(List.of(reporteNegativo));
-
-        Operation operation = crearOperacionRentabilidad();
-        rentabilidadConsultaCustomizer.customize(operation, consultarRentabilidadMethod);
-
-        assertEquals("2", obtenerEjemplo(operation, "festivalId"));
-        assertEquals("5", obtenerEjemplo(operation, "unidadVentaId"));
-        assertEquals("01-12-2026", obtenerEjemplo(operation, "fechaDesde"));
-        assertEquals("10-12-2026", obtenerEjemplo(operation, "fechaHasta"));
-        assertNull(obtenerEjemplo(operation, "rentabilidadMinima"));
-    }
+        assertNull(fechaDesde.getSchema().getFormat());
+        assertEquals("^\\d{2}-\\d{2}-\\d{4}$", fechaDesde.getSchema().getPattern());
+        assertEquals(10, fechaDesde.getSchema().getMinLength());
+        assertEquals("01-11-2026", fechaDesde.getExample());
+        assertNull(temporada.getSchema().getPattern());
+        }
 
     @Test
-    void consultarRentabilidad_festivalSinUnidadesHabilitadas_usaUnidadActivaFallback() {
-        FestivalDTO fest = new FestivalDTO(
-                2L,
-                "Festival Sin Unidades",
-                "Verano",
-                LocalDate.of(2026, 12, 1),
-                LocalDate.of(2026, 12, 10));
+    void schemasPost_publicanLimitesDeNombreEIdsPositivos() {
+        Schema<String> nombre = new StringSchema();
+        nombre.setPattern("^[a-zA-Z]+$");
+        nombre.setMinLength(3);
+        nombre.setMaxLength(100);
 
-        FoodTruck ft = new FoodTruck();
-        ft.setId(5L);
+        Schema<Object> idUnidad = new Schema<>();
+        idUnidad.setType("integer");
+        Schema<Object> unidades = new Schema<>();
+        unidades.setType("array");
+        unidades.setItems(idUnidad);
 
-        when(festivalService.listarTodosDTO()).thenReturn(List.of(fest));
-        when(unidadVentaRepository.findByActivoTrue()).thenReturn(List.of(ft));
+        ObjectSchema festival = new ObjectSchema();
+        festival.addProperty("nombre", nombre);
+        festival.addProperty("unidadesVentaIds", unidades);
 
-        Operation operation = crearOperacionRentabilidad();
-        rentabilidadConsultaCustomizer.customize(operation, consultarRentabilidadMethod);
+        Schema<Object> festivalId = new Schema<>();
+        festivalId.setType("integer");
+        ObjectSchema liquidacion = new ObjectSchema();
+        liquidacion.addProperty("festivalId", festivalId);
 
-        assertEquals("2", obtenerEjemplo(operation, "festivalId"));
-        assertEquals("5", obtenerEjemplo(operation, "unidadVentaId"));
-        assertEquals("01-12-2026", obtenerEjemplo(operation, "fechaDesde"));
-        assertEquals("10-12-2026", obtenerEjemplo(operation, "fechaHasta"));
-    }
+        OpenAPI openApi = new OpenAPI().components(new Components()
+                .addSchemas("FestivalDTO", festival)
+                .addSchemas("LiquidacionRequestDTO", liquidacion));
 
-    @Test
-    void consultarRentabilidad_sinFestivales_limpiaEjemplosParaEvitar404() {
-        when(festivalService.listarTodosDTO()).thenReturn(List.of());
+        new OpenApiConfig().descripcionesAmigablesFestivalCustomizer().customise(openApi);
 
-        Operation operation = crearOperacionRentabilidad();
-        rentabilidadConsultaCustomizer.customize(operation, consultarRentabilidadMethod);
-
-        assertNull(obtenerEjemplo(operation, "festivalId"));
-        assertNull(obtenerEjemplo(operation, "unidadVentaId"));
-        assertNull(obtenerEjemplo(operation, "fechaDesde"));
-        assertNull(obtenerEjemplo(operation, "fechaHasta"));
-        assertNull(obtenerEjemplo(operation, "rentabilidadMinima"));
-    }
-
-    private Operation crearOperacionRentabilidad() {
-        return new Operation()
-                .addParametersItem(new Parameter().name("festivalId").example("1").schema(new IntegerSchema()))
-                .addParametersItem(new Parameter().name("unidadVentaId").example("1").schema(new IntegerSchema()))
-                .addParametersItem(new Parameter().name("fechaDesde").example("01-01-2026").schema(new StringSchema()))
-                .addParametersItem(new Parameter().name("fechaHasta").example("31-12-2026").schema(new StringSchema()))
-                .addParametersItem(new Parameter().name("rentabilidadMinima").example("0").schema(new IntegerSchema()));
-    }
-
-    private Object obtenerEjemplo(Operation operation, String name) {
-        return operation.getParameters().stream()
-                .filter(p -> name.equals(p.getName()))
-                .findFirst()
-                .map(Parameter::getExample)
-                .orElse(null);
+        assertEquals(3, nombre.getMinLength());
+        assertEquals(100, nombre.getMaxLength());
+        assertEquals(BigDecimal.ONE, idUnidad.getMinimum());
+        assertEquals(BigDecimal.ONE, festivalId.getMinimum());
     }
 }

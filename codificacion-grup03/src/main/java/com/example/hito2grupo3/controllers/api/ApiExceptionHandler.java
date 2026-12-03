@@ -19,6 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.example.hito2grupo3.dto.ApiErrorDTO;
 
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.validation.ConstraintViolationException;
 
 /**
  * Manejador global de excepciones de los controladores REST ubicados en
@@ -42,6 +43,21 @@ public class ApiExceptionHandler {
                 "Datos inválidos en la solicitud.", detalles);
     }
 
+    // Traduce las restricciones aplicadas a parámetros de los endpoints GET.
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ApiErrorDTO> manejarValidacionParametros(ConstraintViolationException ex) {
+        List<String> detalles = ex.getConstraintViolations().stream()
+                .map(violacion -> {
+                    String ruta = violacion.getPropertyPath().toString();
+                    String campo = ruta.contains(".") ? ruta.substring(ruta.lastIndexOf('.') + 1) : ruta;
+                    return campo + ": " + violacion.getMessage();
+                })
+                .toList();
+
+        return construir(HttpStatus.BAD_REQUEST,
+                "Revisá los parámetros indicados; hay valores inválidos.", detalles);
+    }
+
     // Responde HTTP 400 cuando falta un parámetro obligatorio de consulta.
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResponseEntity<ApiErrorDTO> manejarParametroFaltante(
@@ -63,9 +79,17 @@ public class ApiExceptionHandler {
         if (ex instanceof IllegalArgumentException || ex instanceof IllegalStateException) {
             mensaje = ex.getMessage();
         } else if (ex instanceof MethodArgumentTypeMismatchException mismatch) {
-            mensaje = "Valor inválido para '" + mismatch.getName() + "': "
-                    + mismatch.getValue()
-                    + ". Verificá el tipo de dato o formato esperado.";
+            String nombre = mismatch.getName();
+            if ("festivalId".equals(nombre) || "unidadVentaId".equals(nombre)
+                    || "staffId".equals(nombre) || "platoId".equals(nombre)) {
+                mensaje = "El parámetro '" + nombre + "' debe ser un número entero positivo (por ejemplo, 1).";
+            } else if ("fechaDesde".equals(nombre) || "fechaHasta".equals(nombre)) {
+                mensaje = "El parámetro '" + nombre + "' debe tener el formato dd-MM-yyyy (por ejemplo, 01-11-2026).";
+            } else if ("montoMinimo".equals(nombre) || "montoMaximo".equals(nombre)) {
+                mensaje = "El parámetro '" + nombre + "' debe ser un monto numérico válido (por ejemplo, 50000.00).";
+            } else {
+                mensaje = "El valor enviado para '" + nombre + "' no respeta el tipo o formato esperado.";
+            }
         } else {
             mensaje = "El cuerpo JSON no tiene un formato válido o contiene tipos incompatibles.";
         }

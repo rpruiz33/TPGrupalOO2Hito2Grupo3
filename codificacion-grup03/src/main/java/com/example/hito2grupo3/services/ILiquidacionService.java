@@ -1,6 +1,7 @@
 package com.example.hito2grupo3.services;
 
 import com.example.hito2grupo3.dto.LiquidacionDTO;
+import com.example.hito2grupo3.dto.api.LiquidacionRequestDTO;
 import com.example.hito2grupo3.entities.Festival;
 import com.example.hito2grupo3.entities.UnidadVenta;
 
@@ -66,6 +67,18 @@ public interface ILiquidacionService {
             String codigo,
             boolean esAdmin,
             boolean esResponsable);
+
+        ResultadoLiquidacion registrarLiquidacionesApi(LiquidacionRequestDTO request);
+
+        List<LiquidacionDTO> buscarHistorialFiltrado(
+                        Long festivalId,
+                        Long unidadVentaId,
+                        String email,
+                        String rol,
+                        LocalDate fechaDesde,
+                        LocalDate fechaHasta,
+                        BigDecimal montoMinimo,
+                        BigDecimal montoMaximo);
 
     Map<String, Object> obtenerModeloRecibo(
             Long liquidacionId,

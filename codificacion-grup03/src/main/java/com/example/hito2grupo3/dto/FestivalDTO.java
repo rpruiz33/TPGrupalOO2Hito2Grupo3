@@ -11,6 +11,7 @@ import com.example.hito2grupo3.entities.Festival;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -35,12 +36,12 @@ public class FestivalDTO {
     @NotBlank(message = "El nombre del festival es obligatorio")
     @Size(min = 3, max = 100, message = "El nombre debe tener entre 3 y 100 caracteres")
     @Pattern(regexp = "^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\\s,.'()\\-]+$", message = "El nombre contiene caracteres no permitidos")
-    @Schema(description = "Nombre del festival", example = "Epicentro Gourmet Primavera 2026")
+    @Schema(description = "Ingresá un nombre de 3 a 100 caracteres. Se permiten letras, números, espacios y signos de puntuación habituales.", example = "Epicentro Gourmet Primavera 2026")
     private String nombre;
 
     @NotBlank(message = "La temporada es obligatoria")
     @Pattern(regexp = "Invierno|Primavera|Verano|Otoño", message = "La temporada debe ser Invierno, Primavera, Verano u Otoño")
-    @Schema(description = "Temporada del festival", example = "Primavera", allowableValues = { "Invierno", "Primavera", "Verano", "Otoño" })
+    @Schema(description = "Seleccioná la estación correspondiente al festival: Invierno, Primavera, Verano u Otoño.", example = "Primavera", allowableValues = { "Invierno", "Primavera", "Verano", "Otoño" })
     private String temporada;
 
     @NotNull(message = "La fecha de inicio es obligatoria")
@@ -54,7 +55,8 @@ public class FestivalDTO {
     private LocalDate fechaFin;
 
     @Schema(description = "IDs de las unidades de venta participantes", example = "[1, 2]")
-    private Set<Long> unidadesVentaIds = new HashSet<>();
+        private Set<@NotNull(message = "Cada identificador de unidad es obligatorio")
+            @Positive(message = "Cada identificador de unidad debe ser un entero positivo") Long> unidadesVentaIds = new HashSet<>();
 
     @Schema(description = "Cantidad de unidades participantes", example = "2", accessMode = Schema.AccessMode.READ_ONLY)
     private int cantidadUnidades;
@@ -68,14 +70,14 @@ public class FestivalDTO {
     @Schema(description = "Duración en días", example = "15", accessMode = Schema.AccessMode.READ_ONLY)
     private long diasDuracion;
 
-    @AssertTrue(message = "La fecha de inicio debe ser anterior o igual a la fecha de finalización")
+    @AssertTrue(message = "La fecha de fin debe ser posterior a la fecha de inicio")
     @JsonIgnore
     @Schema(hidden = true)
     public boolean isRangoFechasValido() {
         if (fechaInicio == null || fechaFin == null) {
             return true;
         }
-        return !fechaInicio.isAfter(fechaFin);
+        return fechaFin.isAfter(fechaInicio);
     }
 
     public FestivalDTO(Long id, String nombre, String temporada, LocalDate fechaInicio, LocalDate fechaFin) {

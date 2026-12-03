@@ -2,6 +2,7 @@ package com.example.hito2grupo3.services.impl;
 
 import com.example.hito2grupo3.configuration.SueldoProperties;
 import com.example.hito2grupo3.dto.LiquidacionDTO;
+import com.example.hito2grupo3.dto.api.LiquidacionRequestDTO;
 import com.example.hito2grupo3.entities.*;
 import com.example.hito2grupo3.repositories.FestivalRepository;
 import com.example.hito2grupo3.repositories.LiquidacionHaberesRepository;
@@ -19,6 +20,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Set;
 
@@ -1157,6 +1159,128 @@ public class LiquidacionServiceImpl implements ILiquidacionService {
 
         return resultado;
     }
+
+        /** Registra liquidaciones mediante la API, reutilizando el cálculo del servicio existente. */
+        @Override
+        @Transactional
+        public ResultadoLiquidacion registrarLiquidacionesApi(LiquidacionRequestDTO request) {
+        if (request == null) {
+            throw new IllegalArgumentException("Los criterios de liquidación son obligatorios.");
+        }
+        if (!festivalRepository.existsById(request.getFestivalId())) {
+            throw new NoSuchElementException("No existe el festival con id " + request.getFestivalId() + ".");
+        }
+        if (request.getUnidadVentaId() != null && !unidadVentaRepository.existsById(request.getUnidadVentaId())) {
+            throw new NoSuchElementException(
+                "No existe la unidad de venta con id " + request.getUnidadVentaId() + ".");
+        }
+
+        return registrarLiquidacionesSegunRol(
+            normalizarTexto(request.getEmailEmpleado()),
+            request.getFestivalId(),
+            request.getUnidadVentaId(),
+            normalizarTexto(request.getCodigoUnidad()),
+            true,
+            false);
+        }
+
+        /** Devuelve el historial persistido aplicando los filtros opcionales de la API. */
+        @Override
+        @Transactional(readOnly = true)
+        public List<LiquidacionDTO> buscarHistorialFiltrado(
+            Long festivalId,
+            Long unidadVentaId,
+            String email,
+            String rol,
+            LocalDate fechaDesde,
+            LocalDate fechaHasta,
+            BigDecimal montoMinimo,
+            BigDecimal montoMaximo) {
+
+        if (liquidacionHaberesRepository == null) {
+            throw new IllegalStateException("El repositorio de liquidaciones no está disponible.");
+        }
+        if (fechaDesde != null && fechaHasta != null && fechaDesde.isAfter(fechaHasta)) {
+            throw new IllegalArgumentException("La fecha desde no puede ser posterior a la fecha hasta.");
+        }
+        if (montoMinimo != null && montoMaximo != null && montoMinimo.compareTo(montoMaximo) > 0) {
+            throw new IllegalArgumentException("El monto mínimo no puede superar al monto máximo.");
+        }
+        if (festivalId != null && !festivalRepository.existsById(festivalId)) {
+            throw new NoSuchElementException("No existe el festival con id " + festivalId + ".");
+        }
+        if (unidadVentaId != null && !unidadVentaRepository.existsById(unidadVentaId)) {
+            throw new NoSuchElementException("No existe la unidad de venta con id " + unidadVentaId + ".");
+        }
+
+        String emailNorm = normalizarFiltro(email);
+        String rolNorm = normalizarFiltro(rol);
+
+        return liquidacionHaberesRepository.findAll().stream()
+            .filter(liquidacion -> festivalId == null
+                || (liquidacion.getFestival() != null
+                    && festivalId.equals(liquidacion.getFestival().getId())))
+            .filter(liquidacion -> unidadVentaId == null
+                || (liquidacion.getUnidadVenta() != null
+                    && unidadVentaId.equals(liquidacion.getUnidadVenta().getId())))
+            .filter(liquidacion -> fechaDesde == null
+                || (liquidacion.getPeriodoFin() != null
+                    && !liquidacion.getPeriodoFin().isBefore(fechaDesde)))
+            .filter(liquidacion -> fechaHasta == null
+                || (liquidacion.getPeriodoInicio() != null
+                    && !liquidacion.getPeriodoInicio().isAfter(fechaHasta)))
+            .filter(liquidacion -> montoMinimo == null
+                || (liquidacion.getMontoCalculado() != null
+                    && liquidacion.getMontoCalculado().compareTo(montoMinimo) >= 0))
+            .filter(liquidacion -> montoMaximo == null
+                || (liquidacion.getMontoCalculado() != null
+                    && liquidacion.getMontoCalculado().compareTo(montoMaximo) <= 0))
+            .map(this::mapearLiquidacionApi)
+            .filter(dto -> emailNorm == null
+                || (dto.email() != null && dto.email().toLowerCase(Locale.ROOT).contains(emailNorm)))
+            .filter(dto -> rolNorm == null
+                || (dto.rol() != null && dto.rol().toLowerCase(Locale.ROOT).equals(rolNorm)))
+            .toList();
+        }
+
+        private LiquidacionDTO mapearLiquidacionApi(LiquidacionHaberes entidad) {
+        Staff staff = entidad.getStaff();
+        String rol = staff instanceof Cocinero ? "Cocinero"
+            : staff instanceof Cajero ? "Cajero"
+                : staff != null && staff.getUsuario() != null && staff.getUsuario().getRol() != null
+                    && staff.getUsuario().getRol().getNombre() != null
+                    && staff.getUsuario().getRol().getNombre().toUpperCase(Locale.ROOT)
+                        .contains("RESPONSABLE")
+                            ? "Responsable" : "Empleado";
+        String email = staff != null && staff.getUsuario() != null ? staff.getUsuario().getEmail() : null;
+        String nombre = staff != null ? (staff.getNombre() + " " + staff.getApellido()) : null;
+        return new LiquidacionDTO(
+            staff != null ? staff.getId() : null,
+            nombre,
+            email,
+            staff != null ? staff.getDni() : null,
+            rol,
+            0L,
+            entidad.getSueldoBase(),
+            entidad.getMontoAntiguedad(),
+            entidad.getPlusCategoria(),
+            entidad.getMontoCalculado(),
+            entidad.getUnidadVenta() != null ? entidad.getUnidadVenta().getId() : null,
+            entidad.getUnidadVenta() != null ? entidad.getUnidadVenta().getNombreComercial() : null,
+            entidad.getPeriodoInicio(),
+            entidad.getPeriodoFin(),
+            entidad.getDiasTrabajados() != null ? entidad.getDiasTrabajados() : 0L,
+            entidad.getFactorAplicado(),
+            entidad.getId());
+        }
+
+        private String normalizarTexto(String valor) {
+        return valor == null || valor.isBlank() ? null : valor.trim();
+        }
+
+        private String normalizarFiltro(String valor) {
+        return valor == null || valor.isBlank() ? null : valor.trim().toLowerCase(Locale.ROOT);
+        }
 
     @Override
     @Transactional(readOnly = true)

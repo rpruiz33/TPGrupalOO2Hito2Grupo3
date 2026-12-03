@@ -6,7 +6,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.example.hito2grupo3.dto.RankingUnidadDTO;
 import com.example.hito2grupo3.dto.ReporteRentabilidadNetaDTO;
 import com.example.hito2grupo3.dto.ReporteVentaDTO;
+import com.example.hito2grupo3.dto.api.RentabilidadRequestDTO;
 import com.example.hito2grupo3.entities.Festival;
 import com.example.hito2grupo3.entities.FoodTruck;
 import com.example.hito2grupo3.entities.PuestoDesarmable;
@@ -294,5 +297,119 @@ public class RentabilidadNetaServiceImpl implements IRentabilidadNetaService {
             return festival.getFechaInicio() + " al " + festival.getFechaFin();
         }
         return "Período completo";
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ReporteRentabilidadNetaDTO calcularRentabilidadUnidadApi(RentabilidadRequestDTO request) {
+        Festival festival = festivalRepository.findById(request.getFestivalId())
+                .orElseThrow(() -> new NoSuchElementException(
+                        "No existe el festival con id " + request.getFestivalId() + "."));
+        if (!unidadVentaRepository.existsById(request.getUnidadVentaId())) {
+            throw new NoSuchElementException(
+                    "No existe la unidad de venta con id " + request.getUnidadVentaId() + ".");
+        }
+
+        LocalDate desde = request.getFechaDesde() != null ? request.getFechaDesde() : festival.getFechaInicio();
+        LocalDate hasta = request.getFechaHasta() != null ? request.getFechaHasta() : festival.getFechaFin();
+
+        if (desde != null && hasta != null && desde.isAfter(hasta)) {
+            throw new IllegalArgumentException("La fecha desde no puede ser posterior a la fecha hasta.");
+        }
+
+        LocalDate[] rango = acotarAlFestival(festival, desde, hasta);
+        if (rango == null) {
+            throw new IllegalArgumentException(
+                    "El rango de fechas no se superpone con el período del festival ("
+                            + festival.getFechaInicio() + " al " + festival.getFechaFin() + ").");
+        }
+
+        return calcularRentabilidadUnidadEntreFechas(
+                festival.getId(), request.getUnidadVentaId(), rango[0], rango[1]);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReporteRentabilidadNetaDTO> buscarRentabilidadFiltrada(
+            Long festivalId,
+            Long unidadVentaId,
+            String tipoUnidad,
+            String temporada,
+            LocalDate fechaDesde,
+            LocalDate fechaHasta,
+            BigDecimal rentabilidadMinima) {
+
+        if (fechaDesde != null && fechaHasta != null && fechaDesde.isAfter(fechaHasta)) {
+            throw new IllegalArgumentException("La fecha desde no puede ser posterior a la fecha hasta.");
+        }
+        if (festivalId != null && !festivalRepository.existsById(festivalId)) {
+            throw new NoSuchElementException("No existe el festival con id " + festivalId + ".");
+        }
+        if (unidadVentaId != null && !unidadVentaRepository.existsById(unidadVentaId)) {
+            throw new NoSuchElementException("No existe la unidad de venta con id " + unidadVentaId + ".");
+        }
+
+        String tipoNorm = normalizarFiltro(tipoUnidad);
+        String temporadaNorm = normalizarFiltro(temporada);
+
+        List<Festival> festivales = festivalId != null
+                ? List.of(festivalRepository.findById(festivalId)
+                        .orElseThrow(() -> new NoSuchElementException("No existe el festival con id " + festivalId + ".")))
+                : listarFestivales();
+
+        List<ReporteRentabilidadNetaDTO> resultados = new ArrayList<>();
+        for (Festival fest : festivales) {
+            if (temporadaNorm != null && (fest.getTemporada() == null
+                    || !fest.getTemporada().toLowerCase(Locale.ROOT).equals(temporadaNorm))) {
+                continue;
+            }
+            LocalDate[] rango = acotarAlFestival(fest, fechaDesde, fechaHasta);
+            if (rango == null) {
+                continue;
+            }
+
+            List<UnidadVenta> unidades = listarUnidadesPorFestival(fest.getId());
+            for (UnidadVenta uv : unidades) {
+                if (unidadVentaId != null && !unidadVentaId.equals(uv.getId())) {
+                    continue;
+                }
+                ReporteRentabilidadNetaDTO dto = calcularRentabilidadUnidadEntreFechas(
+                        fest.getId(), uv.getId(), rango[0], rango[1]);
+
+                if (tipoNorm != null && (dto.getTipoUnidad() == null
+                        || !dto.getTipoUnidad().toLowerCase(Locale.ROOT).equals(tipoNorm))) {
+                    continue;
+                }
+                if (rentabilidadMinima != null && dto.getRentabilidadNeta() != null
+                        && dto.getRentabilidadNeta().compareTo(rentabilidadMinima) < 0) {
+                    continue;
+                }
+                resultados.add(dto);
+            }
+        }
+        return resultados;
+    }
+
+    private LocalDate[] acotarAlFestival(Festival festival, LocalDate fechaDesde, LocalDate fechaHasta) {
+        LocalDate inicio = festival.getFechaInicio();
+        LocalDate fin = festival.getFechaFin();
+
+        LocalDate desde = fechaDesde != null ? fechaDesde : inicio;
+        LocalDate hasta = fechaHasta != null ? fechaHasta : fin;
+
+        if (inicio != null && (desde == null || desde.isBefore(inicio))) {
+            desde = inicio;
+        }
+        if (fin != null && (hasta == null || hasta.isAfter(fin))) {
+            hasta = fin;
+        }
+        if (desde != null && hasta != null && desde.isAfter(hasta)) {
+            return null;
+        }
+        return new LocalDate[] { desde, hasta };
+    }
+
+    private String normalizarFiltro(String s) {
+        return (s == null || s.isBlank()) ? null : s.trim().toLowerCase(Locale.ROOT);
     }
 }
