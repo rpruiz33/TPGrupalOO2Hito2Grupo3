@@ -60,6 +60,10 @@ Se incorporó el módulo REST bajo el paquete `com.example.hito2grupo3.controlle
 | `LiquidacionRestController` | `/api/v1/liquidaciones` | `POST /`, `GET /` | `POST`: calcula y registra liquidaciones de haberes usando `SueldoProperties`. `GET`: filtra historial por 8 parámetros (`festivalId`, `unidadVentaId`, `email`, `rol`, `fechaDesde`, `fechaHasta`, `montoMinimo`, `montoMaximo`). | [PR a `api-rest` (rama `API-Roberto`)](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pulls) |
 | `RentabilidadRestController` | `/api/v1/rentabilidad` | `POST /calcular`, `GET /` | `POST /calcular`: calcula rentabilidad neta real sin fallback a cero. `GET`: filtra por 7 parámetros (`festivalId`, `unidadVentaId`, `tipoUnidad`, `temporada`, `fechaDesde`, `fechaHasta`, `rentabilidadMinima`). | [PR a `api-rest` (rama `API-Roberto`)](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pulls) |
 
+| Controlador | Ruta Base | Endpoints | Filtros / Descripción | Pull Request |
+| --- | --- | --- | --- | --- |
+| `UnidadVentaRestController` | `/api/v1/unidades-venta` | `POST /`, `GET /` | `POST`: registra Food Trucks y Puestos Desarmables, reutilizando responsables existentes o registrando nuevos. `GET`: consulta unidades de venta con 3 filtros opcionales (`nombreComercial`, `tipoUnidad`, `activo`). | Pendiente de PR a `api-rest`. |
+
 ## Pull requests
 
 Los Pull Requests del Hito 3 (rama `api-rest`) se detallan en la sección [ApiRest](#apirest).
