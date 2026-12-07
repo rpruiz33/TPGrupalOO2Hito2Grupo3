@@ -477,8 +477,11 @@ Todos los endpoints devuelven los errores con esta estructura:
 ### Personalización de Swagger UI (Identidad Visual UNLa)
 
 - **Hoja de estilos institucional** (`static/css/swagger-unla.css`) con paleta bordó UNLa (`#59081b` / `#820d28`), isotipo UNLa y encabezado **`Lic. Sistemas - OO2 Grupo 3`**.
-- **`OpenApiConfig`:** inyección del CSS institucional mediante `SwaggerIndexTransformer` y personalización del selector de festivales disponibles en Swagger UI.
-- **Ejemplos y esquemas OpenAPI 3:** anotaciones `@Schema` en `FestivalDTO` y `LiquidacionDTO`, con ejemplos JSON para respuestas `200`, `201`, `400` y `404`.
+- **`OpenApiConfig`:**
+  - Inyección del CSS institucional mediante `SwaggerIndexTransformer`.
+  - `festivalNombreSelectCustomizer`: convierte el parámetro `nombre` de `GET /api/v1/festivales` en un selector desplegable (`enum`) dinámico con los festivales cargados en base de datos.
+  - `descripcionesAmigablesFestivalCustomizer`: reemplaza expresiones regulares internas por descripciones legibles en `FestivalDTO`, expone mínimos positivos (`>= 1`) en `FestivalDTO` y `LiquidacionRequestDTO`, y documenta el formato `dd-MM-yyyy` en los filtros `fechaDesde` / `fechaHasta`.
+- **Esquemas y ejemplos OpenAPI 3:** anotaciones `@Schema` alineadas con las respuestas reales en `FestivalDTO`, `LiquidacionRequestDTO`, `ILiquidacionService.ResultadoLiquidacion` y `LiquidacionDTO`, con ejemplos JSON para respuestas `200`, `201`, `400` y `404`.
 
 ### PedidoRestController – `/api/v1/pedidos`
 
