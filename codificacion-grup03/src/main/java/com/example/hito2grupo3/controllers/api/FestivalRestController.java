@@ -20,6 +20,7 @@ import com.example.hito2grupo3.services.IFestivalService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -58,16 +59,16 @@ public class FestivalRestController {
                             schema = @Schema(implementation = FestivalDTO.class),
                             examples = @ExampleObject(value = """
                                     {
+                                      "activo": true,
+                                      "cantidadUnidades": 2,
+                                      "diasDuracion": 15,
+                                      "estado": "Próximo",
+                                      "fechaFin": "2026-11-15",
+                                      "fechaInicio": "2026-11-01",
                                       "id": 4,
                                       "nombre": "Epicentro Gourmet Primavera 2026",
                                       "temporada": "Primavera",
-                                      "fechaInicio": "2026-11-01",
-                                      "fechaFin": "2026-11-15",
-                                      "unidadesVentaIds": [1, 2],
-                                      "cantidadUnidades": 2,
-                                      "activo": true,
-                                      "estado": "Próximo",
-                                      "diasDuracion": 15
+                                      "unidadesVentaIds": [1, 2]
                                     }"""))),
             @ApiResponse(responseCode = "400", description = "Datos inválidos o rango de fechas incorrecto",
                     content = @Content(schema = @Schema(implementation = ApiErrorDTO.class),
@@ -111,7 +112,25 @@ public class FestivalRestController {
             description = "Permite buscar festivales combinando hasta 7 parámetros: nombre parcial, temporada, estado lógico (activo), "
                     + "estado operativo, rango de fechas y unidad de venta participante.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Listado de festivales que coinciden con los filtros"),
+            @ApiResponse(responseCode = "200", description = "Listado de festivales que coinciden con los filtros",
+                    content = @Content(
+                            mediaType = "application/json",
+                            array = @ArraySchema(schema = @Schema(implementation = FestivalDTO.class)),
+                            examples = @ExampleObject(value = """
+                                    [
+                                      {
+                                        "activo": true,
+                                        "cantidadUnidades": 2,
+                                        "diasDuracion": 15,
+                                        "estado": "Próximo",
+                                        "fechaFin": "2026-11-15",
+                                        "fechaInicio": "2026-11-01",
+                                        "id": 4,
+                                        "nombre": "Epicentro Gourmet Primavera 2026",
+                                        "temporada": "Primavera",
+                                        "unidadesVentaIds": [1, 2]
+                                      }
+                                    ]"""))),
             @ApiResponse(responseCode = "400", description = "Rango de fechas inválido",
                     content = @Content(schema = @Schema(implementation = ApiErrorDTO.class),
                             examples = @ExampleObject(value = """
