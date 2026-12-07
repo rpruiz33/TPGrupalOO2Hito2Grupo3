@@ -120,9 +120,7 @@ public class LiquidacionRestController {
                                     value = """
                                             {
                                               "festivalId": 1,
-                                              "unidadVentaId": 1,
-                                              "emailEmpleado": "cajero@epicentro.com",
-                                              "codigoUnidad": "FT-0000001"
+                                              "unidadVentaId": 1
                                             }
                                             """)))
             @Valid @RequestBody LiquidacionRequestDTO request) {
