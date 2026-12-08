@@ -20,6 +20,7 @@ import com.example.hito2grupo3.services.IFestivalService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
@@ -57,25 +58,25 @@ public class FestivalRestController {
             description = "Permite buscar festivales combinando hasta 7 parámetros: nombre parcial, temporada, estado lógico (activo), "
                     + "estado operativo, rango de fechas y unidad de venta participante.")
     public ResponseEntity<List<FestivalDTO>> listarFestivales(
-            @Parameter(description = "Nombre del festival (búsqueda parcial)")
+            @Parameter(description = "Nombre del festival (búsqueda parcial)", example = "Epicentro")
             @RequestParam(required = false) String nombre,
 
-            @Parameter(description = "Temporada: Invierno, Primavera, Verano u Otoño")
+            @Parameter(description = "Temporada: Invierno, Primavera, Verano u Otoño", example = "Primavera", schema = @Schema(allowableValues = { "Invierno", "Primavera", "Verano", "Otoño" }))
             @RequestParam(required = false) String temporada,
 
-            @Parameter(description = "Estado lógico: true activo, false dado de baja")
+            @Parameter(description = "Estado lógico: true activo, false dado de baja", example = "true")
             @RequestParam(required = false) Boolean activo,
 
-            @Parameter(description = "Estado operativo: En curso, Próximo, Finalizado o Dado de baja")
+            @Parameter(description = "Estado operativo: En curso, Próximo, Finalizado o Dado de baja", example = "En curso", schema = @Schema(allowableValues = { "En curso", "Próximo", "Finalizado", "Dado de baja" }))
             @RequestParam(required = false) String estado,
 
-            @Parameter(description = "Fecha mínima de vigencia (dd-MM-yyyy)")
+            @Parameter(description = "Fecha mínima de vigencia (dd-MM-yyyy)", example = "01-01-2026")
             @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate fechaDesde,
 
-            @Parameter(description = "Fecha máxima de vigencia (dd-MM-yyyy)")
+            @Parameter(description = "Fecha máxima de vigencia (dd-MM-yyyy)", example = "31-12-2026")
             @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate fechaHasta,
 
-            @Parameter(description = "ID de una unidad de venta habilitada en el festival")
+            @Parameter(description = "ID de una unidad de venta habilitada en el festival", example = "1")
             @RequestParam(required = false) Long unidadVentaId) {
 
         return ResponseEntity.ok(festivalService.buscarFiltrados(

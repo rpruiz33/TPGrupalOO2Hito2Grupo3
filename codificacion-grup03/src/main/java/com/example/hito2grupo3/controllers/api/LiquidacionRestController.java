@@ -21,6 +21,7 @@ import com.example.hito2grupo3.services.ILiquidacionService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
@@ -56,28 +57,28 @@ public class LiquidacionRestController {
             description = "Permite filtrar las liquidaciones persistidas combinando hasta 8 parámetros: "
                     + "festival, unidad de venta, email, rol, rango de fechas y rango de montos.")
     public ResponseEntity<List<LiquidacionDTO>> buscarHistorial(
-            @Parameter(description = "ID del festival")
+            @Parameter(description = "ID del festival", example = "1")
             @RequestParam(required = false) Long festivalId,
 
-            @Parameter(description = "ID de la unidad de venta")
+            @Parameter(description = "ID de la unidad de venta", example = "1")
             @RequestParam(required = false) Long unidadVentaId,
 
-            @Parameter(description = "Email del empleado (búsqueda parcial)")
+            @Parameter(description = "Email del empleado (búsqueda parcial)", example = "cajero@epicentro.com")
             @RequestParam(required = false) String email,
 
-            @Parameter(description = "Rol operativo: Cocinero, Cajero, Responsable o Empleado")
+            @Parameter(description = "Rol operativo: Cocinero, Cajero, Responsable o Empleado", example = "Cajero", schema = @Schema(allowableValues = { "Cocinero", "Cajero", "Responsable", "Empleado" }))
             @RequestParam(required = false) String rol,
 
-            @Parameter(description = "Fecha mínima del período liquidado (dd-MM-yyyy)")
+            @Parameter(description = "Fecha mínima del período liquidado (dd-MM-yyyy)", example = "01-01-2026")
             @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate fechaDesde,
 
-            @Parameter(description = "Fecha máxima del período liquidado (dd-MM-yyyy)")
+            @Parameter(description = "Fecha máxima del período liquidado (dd-MM-yyyy)", example = "31-12-2026")
             @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate fechaHasta,
 
-            @Parameter(description = "Monto neto mínimo liquidado")
+            @Parameter(description = "Monto neto mínimo liquidado", example = "50000")
             @RequestParam(required = false) BigDecimal montoMinimo,
 
-            @Parameter(description = "Monto neto máximo liquidado")
+            @Parameter(description = "Monto neto máximo liquidado", example = "500000")
             @RequestParam(required = false) BigDecimal montoMaximo) {
 
         return ResponseEntity.ok(liquidacionService.buscarHistorialFiltrado(
