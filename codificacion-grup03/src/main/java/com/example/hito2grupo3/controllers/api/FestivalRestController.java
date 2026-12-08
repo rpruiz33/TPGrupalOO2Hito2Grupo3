@@ -5,12 +5,14 @@ import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.validation.annotation.Validated;
 
@@ -48,6 +50,7 @@ public class FestivalRestController {
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     @Operation(
             summary = "Crear un nuevo festival gastronómico",
             description = "Registra un festival validando nombre, rango de fechas (fin al menos 1 día posterior al inicio) "
@@ -63,11 +66,11 @@ public class FestivalRestController {
                                       "cantidadUnidades": 2,
                                       "diasDuracion": 15,
                                       "estado": "Próximo",
-                                      "fechaFin": "2026-11-15",
-                                      "fechaInicio": "2026-11-01",
+                                      "fechaFin": "2027-01-15",
+                                      "fechaInicio": "2027-01-01",
                                       "id": 4,
-                                      "nombre": "Epicentro Gourmet Primavera 2026",
-                                      "temporada": "Primavera",
+                                      "nombre": "Epicentro Gourmet Verano 2027",
+                                      "temporada": "Verano",
                                       "unidadesVentaIds": [1, 2]
                                     }"""))),
             @ApiResponse(responseCode = "400", description = "Datos inválidos o rango de fechas incorrecto",
@@ -82,23 +85,6 @@ public class FestivalRestController {
                                     }""")))
     })
     public ResponseEntity<FestivalDTO> crearFestival(
-            @io.swagger.v3.oas.annotations.parameters.RequestBody(
-                    description = "Datos del festival a crear",
-                    required = true,
-                    content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = FestivalDTO.class),
-                            examples = @ExampleObject(
-                                    name = "Festival de ejemplo",
-                                    value = """
-                                            {
-                                              "nombre": "Epicentro Gourmet Primavera 2026",
-                                              "temporada": "Primavera",
-                                              "fechaInicio": "2026-11-01",
-                                              "fechaFin": "2026-11-15",
-                                              "unidadesVentaIds": [1, 2]
-                                            }
-                                            """)))
             @Valid @RequestBody FestivalDTO request) {
         FestivalDTO creado = festivalService.crearFestivalApi(request);
         return ResponseEntity
@@ -123,11 +109,11 @@ public class FestivalRestController {
                                         "cantidadUnidades": 2,
                                         "diasDuracion": 15,
                                         "estado": "Próximo",
-                                        "fechaFin": "2026-11-15",
-                                        "fechaInicio": "2026-11-01",
+                                        "fechaFin": "2027-01-15",
+                                        "fechaInicio": "2027-01-01",
                                         "id": 4,
-                                        "nombre": "Epicentro Gourmet Primavera 2026",
-                                        "temporada": "Primavera",
+                                        "nombre": "Epicentro Gourmet Verano 2027",
+                                        "temporada": "Verano",
                                         "unidadesVentaIds": [1, 2]
                                       }
                                     ]"""))),
@@ -151,7 +137,7 @@ public class FestivalRestController {
             @Pattern(regexp = "(?i)^(Invierno|Primavera|Verano|Otoño)$", message = "La temporada debe ser Invierno, Primavera, Verano u Otoño")
             @RequestParam(required = false) String temporada,
 
-            @Parameter(description = "Estado lógico en el sistema (true = activo, false = dado de baja)", example = "true")
+            @Parameter(description = "Estado lógico: true activo, false dado de baja", example = "true")
             @RequestParam(required = false) Boolean activo,
 
             @Parameter(description = "Estado operativo calculado", schema = @Schema(allowableValues = { "En curso", "Próximo", "Finalizado", "Dado de baja" }))

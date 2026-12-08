@@ -56,9 +56,36 @@ Se incorporó el módulo REST bajo el paquete `com.example.hito2grupo3.controlle
 
 | Controlador | Ruta Base | Endpoints | Filtros / Descripción | Pull Request |
 | --- | --- | --- | --- | --- |
-| `FestivalRestController` | `/api/v1/festivales` | `POST /`, `GET /` | `POST` y `GET` delegan en `IFestivalService`, reutilizando la capa de servicios existente. `POST`: crea festival validando fechas, nombre y temporada (`Invierno`, `Primavera`, `Verano`, `Otoño`). `GET`: filtra por 7 parámetros con validaciones (`nombre`, `temporada`, `activo`, `estado`, `fechaDesde`, `fechaHasta`, `unidadVentaId`). | [#105](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/105), [#109](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/109), [#110](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/110), [#111](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/111), [#115](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/115) |
-| `LiquidacionRestController` | `/api/v1/liquidaciones` | `POST /`, `GET /` | `POST` y `GET` delegan en `ILiquidacionService`, reutilizando el cálculo y la persistencia existentes. `POST`: registra liquidaciones por `festivalId` (y `unidadVentaId` opcional) usando `SueldoProperties`. `GET`: filtra historial por 8 parámetros con validaciones (`festivalId`, `unidadVentaId`, `email`, `rol`, `fechaDesde`, `fechaHasta`, `montoMinimo`, `montoMaximo`). | [#105](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/105), [#109](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/109), [#110](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/110), [#111](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/111), [#115](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/115) |
+| `FestivalRestController` | `/api/v1/festivales` | `POST /`, `GET /` | `POST` y `GET` delegan en `IFestivalService`, reutilizando la capa de servicios existente. `POST`: crea festival validando fechas, nombre y temporada (`Invierno`, `Primavera`, `Verano`, `Otoño`). `GET`: filtra por 7 parámetros con validaciones (`nombre`, `temporada`, `activo`, `estado`, `fechaDesde`, `fechaHasta`, `unidadVentaId`). | [#105](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/105), [#109](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/109), [#110](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/110), [#111](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/111), [#115](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/115), [#119](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/119) |
+| `LiquidacionRestController` | `/api/v1/liquidaciones` | `POST /`, `GET /` | `POST` y `GET` delegan en `ILiquidacionService`, reutilizando el cálculo y la persistencia existentes. `POST`: registra liquidaciones por `festivalId` (y `unidadVentaId` opcional) usando `SueldoProperties`. `GET`: filtra historial por 8 parámetros con validaciones (`festivalId`, `unidadVentaId`, `email`, `rol`, `fechaDesde`, `fechaHasta`, `montoMinimo`, `montoMaximo`). | [#105](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/105), [#109](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/109), [#110](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/110), [#111](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/111), [#115](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/115), [#119](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/119) |
 
+###  Controlador y Endpoints desarrollados por Ana Belén Vázquez ([@anavazquez141](https://github.com/anavazquez141))
+
+| Controlador | Ruta Base | Endpoints | Filtros / Descripción | Pull Request |
+| --- | --- | --- | --- | --- |
+| `UnidadVentaRestController` | `/api/v1/unidades-venta` | `POST /`, `GET /` | `POST`: registra Food Trucks y Puestos Desarmables, reutilizando responsables existentes o registrando nuevos. `GET`: consulta unidades de venta con 3 filtros opcionales (`nombreComercial`, `tipoUnidad`, `activo`). | Pendiente de PR a `api-rest`. |
+
+### Pruebas realizadas - Unidades de Venta
+
+Las pruebas funcionales se realizaron mediante Swagger UI y se verificaron los siguientes escenarios:
+
+- POST /api/v1/unidades-venta: alta exitosa de un Food Truck (HTTP 201 Created).
+
+- POST /api/v1/unidades-venta: alta exitosa de un Puesto Desarmable (HTTP 201 Created).
+
+- GET /api/v1/unidades-venta: consulta de todas las unidades.
+
+- GET /api/v1/unidades-venta?tipoUnidad=FOOD_TRUCK: consulta filtrada por tipo Food Truck.
+
+- GET /api/v1/unidades-venta?tipoUnidad=PUESTO_DESARMABLE: consulta filtrada por tipo Puesto Desarmable.
+
+Búsqueda por nombre comercial parcial.
+
+Búsqueda por estado activo/inactivo.
+
+Combinación de los tres filtros en una misma consulta.
+
+Verificación de que las unidades registradas aparecen correctamente en las consultas GET.
 ## Pull requests
 
 Los Pull Requests del Hito 3 (rama `api-rest`) se detallan en la sección [ApiRest](#apirest).
@@ -441,10 +468,10 @@ Todos los endpoints devuelven los errores con esta estructura:
 | `PedidoRestController` | POST | `/api/v1/pedidos` | Leonel Alejandro Soloaga | [#104](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/104) |
 | `PedidoRestController` | GET | `/api/v1/pedidos` | Leonel Alejandro Soloaga | [#104](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/104) |
 | `PedidoRestController` | GET | `/api/v1/pedidos/historial` | Leonel Alejandro Soloaga | [#104](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/104) |
-| `FestivalRestController` | POST | `/api/v1/festivales` | Roberto Andrés Ruiz Pereira | [#105](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/105), [#109](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/109), [#110](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/110) |
-| `FestivalRestController` | GET | `/api/v1/festivales` | Roberto Andrés Ruiz Pereira | [#105](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/105), [#109](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/109), [#110](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/110) |
-| `LiquidacionRestController` | POST | `/api/v1/liquidaciones` | Roberto Andrés Ruiz Pereira | [#105](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/105), [#109](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/109), [#110](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/110) |
-| `LiquidacionRestController` | GET | `/api/v1/liquidaciones` | Roberto Andrés Ruiz Pereira | [#105](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/105), [#109](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/109), [#110](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/110) |
+| `FestivalRestController` | POST | `/api/v1/festivales` | Roberto Andrés Ruiz Pereira | [#105](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/105), [#109](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/109), [#110](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/110), [#115](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/115), [#119](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/119) |
+| `FestivalRestController` | GET | `/api/v1/festivales` | Roberto Andrés Ruiz Pereira | [#105](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/105), [#109](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/109), [#110](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/110), [#115](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/115), [#119](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/119) |
+| `LiquidacionRestController` | POST | `/api/v1/liquidaciones` | Roberto Andrés Ruiz Pereira | [#105](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/105), [#109](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/109), [#110](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/110), [#115](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/115), [#119](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/119) |
+| `LiquidacionRestController` | GET | `/api/v1/liquidaciones` | Roberto Andrés Ruiz Pereira | [#105](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/105), [#109](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/109), [#110](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/110), [#115](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/115), [#119](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/119) |
 
 ### Personalización de Swagger UI (Identidad Visual UNLa)
 
@@ -702,7 +729,7 @@ GET /api/v1/liquidaciones?festivalId=1&unidadVentaId=1&rol=Cajero&fechaDesde=01-
 
 ### Pruebas automatizadas de API REST y Swagger (Roberto Andrés Ruiz Pereira)
 
-Además de las pruebas de negocio del Hito 2, el módulo REST incorpora **11 tests automatizados** (38 tests totales en la suite al ejecutar `./mvnw test`):
+Además de las pruebas de negocio del Hito 2, el módulo REST incorpora **14 tests automatizados** (`FestivalRestControllerTest` (3), `LiquidacionRestControllerTest` (2) y `OpenApiConfigTest` (9)):
 
 - **`FestivalRestControllerTest` (3 tests)** (`src/test/java/com/example/hito2grupo3/controllers/api/FestivalRestControllerTest.java`):
   - `crearFestival_retorna201YLocation`: verifica `POST /api/v1/festivales` con header `Location` y `FestivalDTO` creado.
@@ -711,9 +738,8 @@ Además de las pruebas de negocio del Hito 2, el módulo REST incorpora **11 tes
 - **`LiquidacionRestControllerTest` (2 tests)** (`src/test/java/com/example/hito2grupo3/controllers/api/LiquidacionRestControllerTest.java`):
   - `registrarLiquidacion_retorna201`: verifica `POST /api/v1/liquidaciones` devolviendo `ResultadoLiquidacion` con estado `201`.
   - `buscarHistorial_conMultiplesFiltros_retorna200`: verifica `GET /api/v1/liquidaciones` con múltiples filtros y estado `200`.
-- **`OpenApiConfigTest` (6 tests)** (`src/test/java/com/example/hito2grupo3/configuration/OpenApiConfigTest.java`):
-  - Verifica el selector dinámico `enum` de nombres en `GET /api/v1/festivales`, la legibilidad de validaciones en `FestivalDTO` y `LiquidacionRequestDTO`, y el formato `dd-MM-yyyy` en los filtros de fecha.
-
+- **`OpenApiConfigTest` (9 tests)** (`src/test/java/com/example/hito2grupo3/configuration/OpenApiConfigTest.java`):
+  - Verifica el bean `OpenAPI`, el selector dinámico `enum` de nombres en `GET /api/v1/festivales`, la legibilidad de validaciones en `FestivalDTO` y `LiquidacionRequestDTO`, el formato `dd-MM-yyyy` en filtros de fecha y los ejemplos `201` alineados con las respuestas reales.
 ## Estructura principal
 
 - `src/main/java`: controladores, entidades, servicios, repositorios, DTOs y configuración.

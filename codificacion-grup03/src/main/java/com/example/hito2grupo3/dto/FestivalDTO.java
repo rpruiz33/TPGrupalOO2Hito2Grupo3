@@ -30,28 +30,28 @@ import lombok.Setter;
 @Schema(description = "Datos del festival gastronómico")
 public class FestivalDTO {
 
-    @Schema(description = "ID del festival (autogenerado)", example = "1", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "ID del festival (autogenerado)", example = "4", accessMode = Schema.AccessMode.READ_ONLY)
     private Long id;
 
     @NotBlank(message = "El nombre del festival es obligatorio")
     @Size(min = 3, max = 100, message = "El nombre debe tener entre 3 y 100 caracteres")
     @Pattern(regexp = "^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\\s,.'()\\-]+$", message = "El nombre contiene caracteres no permitidos")
-    @Schema(description = "Ingresá un nombre de 3 a 100 caracteres. Se permiten letras, números, espacios y signos de puntuación habituales.", example = "Epicentro Gourmet Primavera 2026")
+    @Schema(description = "Ingresá un nombre de 3 a 100 caracteres. Se permiten letras, números, espacios y signos de puntuación habituales.", example = "Epicentro Gourmet Verano 2027")
     private String nombre;
 
     @NotBlank(message = "La temporada es obligatoria")
     @Pattern(regexp = "Invierno|Primavera|Verano|Otoño", message = "La temporada debe ser Invierno, Primavera, Verano u Otoño")
-    @Schema(description = "Seleccioná la estación correspondiente al festival: Invierno, Primavera, Verano u Otoño.", example = "Primavera", allowableValues = { "Invierno", "Primavera", "Verano", "Otoño" })
+    @Schema(description = "Seleccioná la estación correspondiente al festival: Invierno, Primavera, Verano u Otoño.", example = "Verano", allowableValues = { "Invierno", "Primavera", "Verano", "Otoño" })
     private String temporada;
 
     @NotNull(message = "La fecha de inicio es obligatoria")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-    @Schema(description = "Fecha de inicio (YYYY-MM-DD)", example = "2026-11-01")
+    @Schema(description = "Fecha de inicio (YYYY-MM-DD)", example = "2027-01-01")
     private LocalDate fechaInicio;
 
     @NotNull(message = "La fecha de fin es obligatoria")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-    @Schema(description = "Fecha de fin (YYYY-MM-DD)", example = "2026-11-15")
+    @Schema(description = "Fecha de fin (YYYY-MM-DD)", example = "2027-01-15")
     private LocalDate fechaFin;
 
     @Schema(description = "IDs de las unidades de venta participantes", example = "[1, 2]")

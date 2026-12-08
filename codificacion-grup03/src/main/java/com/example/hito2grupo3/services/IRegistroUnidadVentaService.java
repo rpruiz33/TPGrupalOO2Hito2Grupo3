@@ -1,10 +1,11 @@
 package com.example.hito2grupo3.services;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import com.example.hito2grupo3.entities.UnidadVenta;
 
 public interface IRegistroUnidadVentaService {
 
-    void registrar(
+    UnidadVenta registrar(
             String nombreComercial,
             BigDecimal superficieM2,
             String tipoUnidad,
