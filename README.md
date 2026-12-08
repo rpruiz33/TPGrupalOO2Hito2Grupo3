@@ -667,30 +667,26 @@ Controlador REST de liquidaciones de haberes (tag **Liquidaciones** en Swagger).
 
 #### POST `/api/v1/liquidaciones` – Calcular y registrar liquidaciones de haberes
 
-Calcula y persiste las liquidaciones del personal para un festival. Permite filtrar por unidad de venta, código comercial o email exacto del empleado.
+Calcula y persiste las liquidaciones del personal para un festival. Permite filtrar por unidad de venta o código comercial.
 
 **Body (`LiquidacionRequestDTO`)**
 
 ```json
 {
   "festivalId": 1,
-  "unidadVentaId": 1,
-  "emailEmpleado": "cajero@epicentro.com",
-  "codigoUnidad": "FT-0000001"
+  "unidadVentaId": 1
 }
 ```
 
 | Parámetro | Tipo | Obligatorio | Descripción |
 | --- | --- | --- | --- |
 | `festivalId` | Long | Sí | Id del festival sobre el cual se calculan las liquidaciones |
-| `unidadVentaId` | Long | No | Id de la unidad de venta (opcional si se liquida todo el festival o por email) |
-| `emailEmpleado` | String | No | Email exacto del empleado a liquidar (opcional) |
+| `unidadVentaId` | Long | No | Id de la unidad de venta (opcional si se liquida todo el festival) |
 | `codigoUnidad` | String | No | Código comercial de la unidad de venta (opcional) |
 
 **Validaciones**
 - `festivalId` es obligatorio y debe ser positivo (`> 0`).
 - Si se informa `unidadVentaId`, debe ser positivo (`> 0`).
-- Si se informa `emailEmpleado`, debe tener un formato de email válido.
 - Si se informa `codigoUnidad`, no puede superar los 50 caracteres.
 - El festival y, en caso de indicarse, la unidad de venta deben existir en base de datos.
 - Aplica el sueldo base mínimo configurado en `SueldoProperties`, proporcionalidad quincenal, adicional por antigüedad y plus por categoría cuando corresponda.
