@@ -31,7 +31,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 /**
@@ -95,8 +94,8 @@ public class FestivalRestController {
     @GetMapping
     @Operation(
             summary = "Listar y filtrar festivales",
-            description = "Permite buscar festivales combinando hasta 7 parámetros: nombre parcial, temporada, estado lógico (activo), "
-                    + "estado operativo, rango de fechas y unidad de venta participante.")
+            description = "Permite buscar festivales combinando hasta 6 parámetros: nombre parcial, temporada, estado lógico (activo), "
+                    + "estado operativo y rango de fechas.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Listado de festivales que coinciden con los filtros",
                     content = @Content(
@@ -148,13 +147,9 @@ public class FestivalRestController {
             @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate fechaDesde,
 
             @Parameter(description = "Fecha máxima de vigencia (dd-MM-yyyy)", example = "31-12-2026")
-            @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate fechaHasta,
-
-            @Parameter(description = "ID entero positivo de una unidad de venta habilitada en el festival", example = "1")
-            @Positive(message = "El ID de la unidad de venta debe ser un entero positivo")
-            @RequestParam(required = false) Long unidadVentaId) {
+            @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate fechaHasta) {
 
         return ResponseEntity.ok(festivalService.buscarFiltrados(
-                nombre, temporada, activo, estado, fechaDesde, fechaHasta, unidadVentaId));
+                nombre, temporada, activo, estado, fechaDesde, fechaHasta, null));
     }
 }

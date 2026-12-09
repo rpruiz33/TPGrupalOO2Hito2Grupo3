@@ -72,7 +72,7 @@ class OpenApiConfigTest {
         Method listar = FestivalRestController.class.getMethod(
                 "listarFestivales",
                 String.class, String.class, Boolean.class, String.class,
-                LocalDate.class, LocalDate.class, Long.class);
+                LocalDate.class, LocalDate.class);
         Method crear = FestivalRestController.class.getMethod("crearFestival", FestivalDTO.class);
 
         listarFestivalesMethod = new HandlerMethod(festivalController, listar);
@@ -317,7 +317,7 @@ class OpenApiConfigTest {
                 FestivalRestController.class.getMethod(
                         "listarFestivales",
                         String.class, String.class, Boolean.class, String.class,
-                        LocalDate.class, LocalDate.class, Long.class));
+                        LocalDate.class, LocalDate.class));
 
         Operation operation = new Operation()
                 .addParametersItem(new Parameter().name("nombre").schema(new StringSchema()))
