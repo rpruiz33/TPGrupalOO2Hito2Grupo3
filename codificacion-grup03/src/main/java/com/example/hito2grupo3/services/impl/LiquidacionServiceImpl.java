@@ -1176,10 +1176,10 @@ public class LiquidacionServiceImpl implements ILiquidacionService {
         }
 
         return registrarLiquidacionesSegunRol(
-            null,
+            normalizarTexto(request.getEmailEmpleado()),
             request.getFestivalId(),
             request.getUnidadVentaId(),
-            null,
+            normalizarTexto(request.getCodigoUnidad()),
             true,
             false);
         }
