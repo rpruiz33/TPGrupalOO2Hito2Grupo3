@@ -3,6 +3,13 @@
   "configurations": [
     {
       "type": "java",
+      "name": "Hito3grupo3Application",
+      "request": "launch",
+      "mainClass": "com.example.hito2grupo3.Hito3grupo3Application",
+      "projectName": "com.example-demo"
+    },
+    {
+      "type": "java",
       "name": "TestBCryptPasswordEncoder",
       "request": "launch",
       "mainClass": "com.example.hito2grupo3.TestBCryptPasswordEncoder",

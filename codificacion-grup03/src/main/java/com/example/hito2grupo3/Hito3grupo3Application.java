@@ -11,10 +11,10 @@ import com.example.hito2grupo3.repositories.FestivalRepository;
 
 @ConfigurationPropertiesScan
 @SpringBootApplication
-public class Hito2grupo3Application {
+public class Hito3grupo3Application {
 
 	public static void main(String[] args) {
-		SpringApplication.run(Hito2grupo3Application.class, args);
+		SpringApplication.run(Hito3grupo3Application.class, args);
 	}
 
 	@Bean
