@@ -2,10 +2,7 @@ package com.example.hito2grupo3.configuration;
 
 import java.io.IOException;
 import java.math.BigDecimal;
-<<<<<<< Updated upstream
-=======
 import java.math.RoundingMode;
->>>>>>> Stashed changes
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -154,6 +151,7 @@ public class OpenApiConfig {
                 parametro.setDescription(parametro.getDescription()
                         + ". Formato obligatorio: dd-MM-yyyy (por ejemplo, 01-11-2026)."
                         + " Las fechas deben formar un rango válido.");
+                schema.setExample("01-11-2026");
                 parametro.setExample("01-11-2026");
             } else if (camposEnum.contains(nombre)) {
                 schema.setPattern(null);
@@ -361,11 +359,8 @@ public class OpenApiConfig {
             try {
                 ILiquidacionService.ResultadoLiquidacion resultado =
                         liquidacionService.liquidarSegunRol(null, 1L, 1L, null, true, false);
-<<<<<<< Updated upstream
-                actualizarEjemploRespuesta201(operation, resultado, objectMapperProvider.getIfAvailable());
-=======
-                actualizarEjemploRespuesta(operation, "201", resultado, objectMapperProvider.getIfAvailable(), false);
->>>>>>> Stashed changes
+                actualizarEjemploRespuesta(operation, "201", resultado,
+                        objectMapperProvider.getIfAvailable(), false);
             } catch (RuntimeException ignored) {
                 // Si aún no hay datos cargados, conservamos el ejemplo del esquema.
             }
@@ -373,10 +368,6 @@ public class OpenApiConfig {
         };
     }
 
-<<<<<<< Updated upstream
-    private void actualizarEjemploRespuesta201(
-            Operation operation,
-=======
     /**
      * Precarga los parámetros de consulta de GET /api/v1/liquidaciones con una liquidación real
      * persistida en la base de datos (o con el festival activo si aún no hay registros) y alinea
@@ -513,7 +504,6 @@ public class OpenApiConfig {
     private void actualizarEjemploRespuesta(
             io.swagger.v3.oas.models.Operation operation,
             String statusCode,
->>>>>>> Stashed changes
             Object payload,
             ObjectMapperProvider provider,
             boolean ordenarAlfabeticamente) {

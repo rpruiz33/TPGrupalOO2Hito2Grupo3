@@ -42,11 +42,8 @@ import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.MediaType;
-<<<<<<< Updated upstream
 import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
-=======
->>>>>>> Stashed changes
 import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.responses.ApiResponse;
@@ -186,7 +183,7 @@ class OpenApiConfigTest {
         assertNull(fechaDesde.getSchema().getFormat());
         assertEquals("^\\d{2}-\\d{2}-\\d{4}$", fechaDesde.getSchema().getPattern());
         assertEquals(10, fechaDesde.getSchema().getMinLength());
-        assertEquals("01-11-2026", fechaDesde.getExample());
+        assertEquals("01-11-2026", fechaDesde.getSchema().getExample());
         assertNull(temporada.getSchema().getPattern());
     }
 
@@ -320,7 +317,7 @@ class OpenApiConfigTest {
                 FestivalRestController.class.getMethod(
                         "listarFestivales",
                         String.class, String.class, Boolean.class, String.class,
-                        LocalDate.class, LocalDate.class));
+                        LocalDate.class, LocalDate.class, Long.class));
 
         Operation operation = new Operation()
                 .addParametersItem(new Parameter().name("nombre").schema(new StringSchema()))
