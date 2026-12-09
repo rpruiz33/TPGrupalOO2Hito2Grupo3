@@ -695,7 +695,6 @@ Además de las pruebas de negocio del Hito 2, el módulo REST incorpora **14 tes
 - **`OpenApiConfigTest` (9 tests)** (`src/test/java/com/example/hito2grupo3/configuration/OpenApiConfigTest.java`):
   - Verifica el bean `OpenAPI`, el selector dinámico `enum` de nombres en `GET /api/v1/festivales`, la legibilidad de validaciones en `FestivalDTO` y `LiquidacionRequestDTO`, el formato `dd-MM-yyyy` en filtros de fecha y los ejemplos `201` alineados con las respuestas reales.
 
->>>>>>> 7e74217c6ab5b26ccca096b839726740408754ab
 ## Estructura principal
 
 - `src/main/java/com/example/hito2grupo3/controllers/api`: controladores REST del Hito 3 y manejador de errores de la API (`ApiExceptionHandler`).
