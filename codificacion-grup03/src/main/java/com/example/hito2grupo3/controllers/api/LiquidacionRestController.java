@@ -16,13 +16,18 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.validation.annotation.Validated;
 
+import com.example.hito2grupo3.dto.ApiErrorDTO;
 import com.example.hito2grupo3.dto.LiquidacionDTO;
 import com.example.hito2grupo3.dto.api.LiquidacionRequestDTO;
 import com.example.hito2grupo3.services.ILiquidacionService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
@@ -51,6 +56,35 @@ public class LiquidacionRestController {
             summary = "Calcular y registrar liquidaciones de haberes",
             description = "Calcula y registra las liquidaciones del personal para un festival. "
                     + "Podés indicar una unidad de venta específica o dejarlo sin unidad para liquidar todo el festival.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Liquidaciones calculadas y registradas"),
+            @ApiResponse(responseCode = "400", description = "Parámetros inválidos o regla de negocio incumplida",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ApiErrorDTO.class),
+                            examples = @ExampleObject(value = """
+                                    {
+                                      "timestamp": "09-12-2026 12:00",
+                                      "status": 400,
+                                      "error": "Bad Request",
+                                      "mensaje": "Error de validación",
+                                      "detalles": [
+                                        "El ID del festival es obligatorio"
+                                      ]
+                                    }"""))),
+            @ApiResponse(responseCode = "404", description = "Festival o unidad no encontrados",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ApiErrorDTO.class),
+                            examples = @ExampleObject(value = """
+                                    {
+                                      "timestamp": "09-12-2026 12:00",
+                                      "status": 404,
+                                      "error": "Not Found",
+                                      "mensaje": "No existe el festival con id 99.",
+                                      "detalles": null
+                                    }""")))
+    })
     public ResponseEntity<ILiquidacionService.ResultadoLiquidacion> registrarLiquidaciones(
             @Valid @RequestBody LiquidacionRequestDTO request) {
         ILiquidacionService.ResultadoLiquidacion resumen = liquidacionService.registrarLiquidacionesApi(request);
@@ -62,6 +96,33 @@ public class LiquidacionRestController {
             summary = "Consultar historial de liquidaciones filtrado",
             description = "Permite filtrar las liquidaciones persistidas combinando hasta 8 parámetros: "
                     + "festival, unidad de venta, email, rol, rango de fechas y rango de montos.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Listado de liquidaciones encontradas"),
+            @ApiResponse(responseCode = "400", description = "Filtros de fecha o monto inválidos",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ApiErrorDTO.class),
+                            examples = @ExampleObject(value = """
+                                    {
+                                      "timestamp": "09-12-2026 12:00",
+                                      "status": 400,
+                                      "error": "Bad Request",
+                                      "mensaje": "La fecha desde no puede ser posterior a la fecha hasta.",
+                                      "detalles": null
+                                    }"""))),
+            @ApiResponse(responseCode = "404", description = "Festival o unidad indicados no existen",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ApiErrorDTO.class),
+                            examples = @ExampleObject(value = """
+                                    {
+                                      "timestamp": "09-12-2026 12:00",
+                                      "status": 404,
+                                      "error": "Not Found",
+                                      "mensaje": "No existe el festival con id 99.",
+                                      "detalles": null
+                                    }""")))
+    })
     public ResponseEntity<List<LiquidacionDTO>> buscarHistorial(
             @Parameter(description = "ID entero positivo del festival", example = "1")
             @Positive(message = "El ID del festival debe ser un entero positivo")

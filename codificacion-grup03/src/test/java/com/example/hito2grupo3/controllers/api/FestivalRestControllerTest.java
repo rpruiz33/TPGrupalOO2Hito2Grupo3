@@ -2,6 +2,7 @@ package com.example.hito2grupo3.controllers.api;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -55,7 +56,6 @@ class FestivalRestControllerTest {
         String body = """
                 {
                   "nombre": "Epicentro Gourmet Primavera",
-                  "temporada": "Primavera",
                   "fechaInicio": "2026-11-01",
                   "fechaFin": "2026-11-15"
                 }
@@ -98,7 +98,7 @@ class FestivalRestControllerTest {
                 eq("En curso"),
                 eq(LocalDate.of(2026, 11, 1)),
                 eq(LocalDate.of(2026, 11, 30)),
-                eq(2L)))
+                isNull()))
                 .thenReturn(List.of(festivalEjemplo));
 
         mockMvc.perform(get("/api/v1/festivales")
@@ -107,8 +107,7 @@ class FestivalRestControllerTest {
                         .param("activo", "true")
                         .param("estado", "En curso")
                         .param("fechaDesde", "01-11-2026")
-                        .param("fechaHasta", "30-11-2026")
-                        .param("unidadVentaId", "2"))
+                        .param("fechaHasta", "30-11-2026"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[0].temporada").value("Primavera"));

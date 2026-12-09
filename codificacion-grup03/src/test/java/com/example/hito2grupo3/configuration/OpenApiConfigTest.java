@@ -42,8 +42,11 @@ import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.MediaType;
+<<<<<<< Updated upstream
 import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
+=======
+>>>>>>> Stashed changes
 import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.responses.ApiResponse;
@@ -285,5 +288,142 @@ class OpenApiConfigTest {
         assertTrue(resJson.contains("\"id\" : 6") || resJson.contains("\"id\": 6"));
         assertTrue(resJson.indexOf("\"activo\"") < resJson.indexOf("\"id\""));
         assertTrue(resJson.indexOf("\"id\"") < resJson.indexOf("\"unidadesVentaIds\""));
+    }
+
+    @Test
+    void festivalConsultaEjemplo_precargaFiltrosConFestivalEnCurso() throws NoSuchMethodException {
+        FestivalDTO actual = new FestivalDTO(
+                1L, "Epicentro Gourmet UNLa (Edicion Actual)", "Primavera",
+                LocalDate.of(2026, 11, 29), LocalDate.of(2026, 12, 24));
+        actual.setActivo(true);
+        actual.setEstado("En curso");
+        actual.setUnidadesVentaIds(Set.of(3L, 1L));
+
+        FestivalDTO anterior = new FestivalDTO(
+                2L, "Epicentro Gourmet UNLa (Edicion Anterior)", "Primavera",
+                LocalDate.of(2026, 10, 10), LocalDate.of(2026, 10, 30));
+        anterior.setActivo(true);
+        anterior.setEstado("Finalizado");
+
+        IFestivalService festivalService = mock(IFestivalService.class);
+        when(festivalService.listarTodosDTO()).thenReturn(List.of(anterior, actual));
+        when(festivalService.buscarFiltrados(
+                "Epicentro Gourmet UNLa (Edicion Actual)", "Primavera", true, "En curso",
+                LocalDate.of(2026, 11, 29), LocalDate.of(2026, 12, 24), null))
+                .thenReturn(List.of(actual));
+
+        StaticListableBeanFactory bf = new StaticListableBeanFactory();
+        bf.addBean("festivalService", festivalService);
+
+        FestivalRestController controller = new FestivalRestController(festivalService);
+        HandlerMethod method = new HandlerMethod(controller,
+                FestivalRestController.class.getMethod(
+                        "listarFestivales",
+                        String.class, String.class, Boolean.class, String.class,
+                        LocalDate.class, LocalDate.class));
+
+        Operation operation = new Operation()
+                .addParametersItem(new Parameter().name("nombre").schema(new StringSchema()))
+                .addParametersItem(new Parameter().name("temporada").schema(new StringSchema()))
+                .addParametersItem(new Parameter().name("activo").schema(new StringSchema()))
+                .addParametersItem(new Parameter().name("estado").schema(new StringSchema()))
+                .addParametersItem(new Parameter().name("fechaDesde").schema(new StringSchema()))
+                .addParametersItem(new Parameter().name("fechaHasta").schema(new StringSchema()))
+                .responses(new ApiResponses().addApiResponse("200",
+                        new ApiResponse().content(new Content().addMediaType("application/json", new MediaType()))));
+
+        new OpenApiConfig().festivalConsultaEjemploCustomizer(
+                        bf.getBeanProvider(IFestivalService.class),
+                        bf.getBeanProvider(ObjectMapperProvider.class))
+                .customize(operation, method);
+
+        assertEquals("Epicentro Gourmet UNLa (Edicion Actual)", operation.getParameters().get(0).getExample());
+        assertEquals("Primavera", operation.getParameters().get(1).getExample());
+        assertEquals("true", operation.getParameters().get(2).getExample());
+        assertEquals("En curso", operation.getParameters().get(3).getExample());
+        assertEquals("29-11-2026", operation.getParameters().get(4).getExample());
+        assertEquals("24-12-2026", operation.getParameters().get(5).getExample());
+
+        String resJson = (String) operation.getResponses().get("200").getContent().get("application/json")
+                .getExamples().get("default").getValue();
+        assertTrue(resJson.contains("Epicentro Gourmet UNLa (Edicion Actual)"));
+        assertTrue(resJson.indexOf("\"activo\"") < resJson.indexOf("\"id\""));
+        assertTrue(resJson.indexOf("\"id\"") < resJson.indexOf("\"unidadesVentaIds\""));
+    }
+
+    @Test
+    void liquidacionConsultaEjemplo_precargaFiltrosYAlinea200ConLiquidacionReal() throws NoSuchMethodException {
+        LiquidacionDTO liq = new LiquidacionDTO(
+                4L, "Alejandro Ramirez", "cajero@epicentro.com", "43987651", "Cajero",
+                3L, new BigDecimal("100000.00"), new BigDecimal("15000.00"), BigDecimal.ZERO,
+                new BigDecimal("115000.00"), 1L, "La Trinchera Gourmet",
+                LocalDate.of(2026, 11, 29), LocalDate.of(2026, 12, 13),
+                15L, new BigDecimal("0.5000"), 10L);
+
+        FestivalDTO festival = new FestivalDTO(
+                1L, "Epicentro Gourmet UNLa (Edicion Actual)", "Primavera",
+                LocalDate.of(2026, 11, 29), LocalDate.of(2026, 12, 24));
+
+        IFestivalService festivalService = mock(IFestivalService.class);
+        when(festivalService.listarTodosDTO()).thenReturn(List.of(festival));
+
+        ILiquidacionService liquidacionService = mock(ILiquidacionService.class);
+        when(liquidacionService.buscarHistorialFiltrado(
+                isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), isNull()))
+                .thenReturn(List.of(liq));
+        when(liquidacionService.buscarHistorialFiltrado(
+                eq(1L), eq(1L), eq("cajero@epicentro.com"), eq("Cajero"),
+                eq(LocalDate.of(2026, 11, 29)), eq(LocalDate.of(2026, 12, 13)),
+                isNull(), isNull()))
+                .thenReturn(List.of(liq));
+        when(liquidacionService.buscarHistorialFiltrado(
+                eq(1L), eq(1L), eq("cajero@epicentro.com"), eq("Cajero"),
+                eq(LocalDate.of(2026, 11, 29)), eq(LocalDate.of(2026, 12, 13)),
+                eq(new BigDecimal("115000")), eq(new BigDecimal("215000"))))
+                .thenReturn(List.of(liq));
+
+        StaticListableBeanFactory bf = new StaticListableBeanFactory();
+        bf.addBean("liquidacionService", liquidacionService);
+        bf.addBean("festivalService", festivalService);
+
+        LiquidacionRestController controller = new LiquidacionRestController(liquidacionService);
+        HandlerMethod method = new HandlerMethod(controller,
+                LiquidacionRestController.class.getMethod(
+                        "buscarHistorial",
+                        Long.class, Long.class, String.class, String.class,
+                        LocalDate.class, LocalDate.class, BigDecimal.class, BigDecimal.class));
+
+        Operation operation = new Operation()
+                .addParametersItem(new Parameter().name("festivalId").schema(new StringSchema()))
+                .addParametersItem(new Parameter().name("unidadVentaId").schema(new StringSchema()))
+                .addParametersItem(new Parameter().name("email").schema(new StringSchema()))
+                .addParametersItem(new Parameter().name("rol").schema(new StringSchema()))
+                .addParametersItem(new Parameter().name("fechaDesde").schema(new StringSchema()))
+                .addParametersItem(new Parameter().name("fechaHasta").schema(new StringSchema()))
+                .addParametersItem(new Parameter().name("montoMinimo").schema(new StringSchema()))
+                .addParametersItem(new Parameter().name("montoMaximo").schema(new StringSchema()))
+                .responses(new ApiResponses().addApiResponse("200",
+                        new ApiResponse().content(new Content().addMediaType("application/json", new MediaType()))));
+
+        new OpenApiConfig().liquidacionConsultaEjemploCustomizer(
+                        bf.getBeanProvider(ILiquidacionService.class),
+                        bf.getBeanProvider(IFestivalService.class),
+                        bf.getBeanProvider(ObjectMapperProvider.class))
+                .customize(operation, method);
+
+        assertEquals("1", operation.getParameters().get(0).getExample());
+        assertEquals("1", operation.getParameters().get(1).getExample());
+        assertEquals("cajero@epicentro.com", operation.getParameters().get(2).getExample());
+        assertEquals("Cajero", operation.getParameters().get(3).getExample());
+        assertEquals("29-11-2026", operation.getParameters().get(4).getExample());
+        assertEquals("13-12-2026", operation.getParameters().get(5).getExample());
+        assertEquals("115000", operation.getParameters().get(6).getExample());
+        assertEquals("215000", operation.getParameters().get(7).getExample());
+
+        String resJson = (String) operation.getResponses().get("200").getContent().get("application/json")
+                .getExamples().get("default").getValue();
+        assertTrue(resJson.contains("Alejandro Ramirez"));
+        assertTrue(resJson.indexOf("\"empleadoId\"") < resJson.indexOf("\"nombreCompleto\""));
+        assertTrue(resJson.indexOf("\"nombreCompleto\"") < resJson.indexOf("\"liquidacionId\""));
     }
 }

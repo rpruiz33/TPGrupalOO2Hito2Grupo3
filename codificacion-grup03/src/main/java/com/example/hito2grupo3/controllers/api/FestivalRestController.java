@@ -22,7 +22,10 @@ import com.example.hito2grupo3.services.IFestivalService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+<<<<<<< Updated upstream
 import io.swagger.v3.oas.annotations.media.ArraySchema;
+=======
+>>>>>>> Stashed changes
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -56,6 +59,7 @@ public class FestivalRestController {
             description = "Registra un festival validando nombre, rango de fechas (fin al menos 1 día posterior al inicio) "
                     + "y temporada (Invierno, Primavera, Verano, Otoño).")
     @ApiResponses({
+<<<<<<< Updated upstream
             @ApiResponse(responseCode = "201", description = "Festival creado correctamente",
                     content = @Content(
                             mediaType = "application/json",
@@ -82,6 +86,22 @@ public class FestivalRestController {
                                       "error": "Bad Request",
                                       "mensaje": "Error de validación",
                                       "detalles": ["La fecha de inicio debe ser anterior o igual a la fecha de finalización"]
+=======
+            @ApiResponse(responseCode = "201", description = "Festival creado correctamente"),
+            @ApiResponse(responseCode = "400", description = "Datos inválidos o rango de fechas incorrecto",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ApiErrorDTO.class),
+                            examples = @ExampleObject(value = """
+                                    {
+                                      "timestamp": "09-12-2026 12:00",
+                                      "status": 400,
+                                      "error": "Bad Request",
+                                      "mensaje": "Error de validación",
+                                      "detalles": [
+                                        "La fecha de fin debe ser posterior a la fecha de inicio"
+                                      ]
+>>>>>>> Stashed changes
                                     }""")))
     })
     public ResponseEntity<FestivalDTO> crearFestival(
@@ -95,6 +115,7 @@ public class FestivalRestController {
     @GetMapping
     @Operation(
             summary = "Listar y filtrar festivales",
+<<<<<<< Updated upstream
             description = "Permite buscar festivales combinando hasta 7 parámetros: nombre parcial, temporada, estado lógico (activo), "
                     + "estado operativo, rango de fechas y unidad de venta participante.")
     @ApiResponses({
@@ -122,6 +143,19 @@ public class FestivalRestController {
                             examples = @ExampleObject(value = """
                                     {
                                       "timestamp": "26-11-2026 11:00",
+=======
+            description = "Permite buscar festivales combinando hasta 6 parámetros: nombre parcial, temporada, estado lógico (activo), "
+                    + "estado operativo y rango de fechas.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Listado de festivales que coinciden con los filtros"),
+            @ApiResponse(responseCode = "400", description = "Rango de fechas inválido",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ApiErrorDTO.class),
+                            examples = @ExampleObject(value = """
+                                    {
+                                      "timestamp": "09-12-2026 12:00",
+>>>>>>> Stashed changes
                                       "status": 400,
                                       "error": "Bad Request",
                                       "mensaje": "La fecha desde no puede ser posterior a la fecha hasta.",
@@ -148,13 +182,17 @@ public class FestivalRestController {
             @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate fechaDesde,
 
             @Parameter(description = "Fecha máxima de vigencia (dd-MM-yyyy)", example = "31-12-2026")
+<<<<<<< Updated upstream
             @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate fechaHasta,
 
             @Parameter(description = "ID entero positivo de una unidad de venta habilitada en el festival", example = "1")
             @Positive(message = "El ID de la unidad de venta debe ser un entero positivo")
             @RequestParam(required = false) Long unidadVentaId) {
+=======
+            @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate fechaHasta) {
+>>>>>>> Stashed changes
 
         return ResponseEntity.ok(festivalService.buscarFiltrados(
-                nombre, temporada, activo, estado, fechaDesde, fechaHasta, unidadVentaId));
+                nombre, temporada, activo, estado, fechaDesde, fechaHasta, null));
     }
 }

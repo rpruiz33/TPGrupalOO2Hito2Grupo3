@@ -1,7 +1,6 @@
 package com.example.hito2grupo3.dto;
 
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -39,9 +38,8 @@ public class FestivalDTO {
     @Schema(description = "Ingresá un nombre de 3 a 100 caracteres. Se permiten letras, números, espacios y signos de puntuación habituales.", example = "Epicentro Gourmet Verano 2027")
     private String nombre;
 
-    @NotBlank(message = "La temporada es obligatoria")
     @Pattern(regexp = "Invierno|Primavera|Verano|Otoño", message = "La temporada debe ser Invierno, Primavera, Verano u Otoño")
-    @Schema(description = "Seleccioná la estación correspondiente al festival: Invierno, Primavera, Verano u Otoño.", example = "Verano", allowableValues = { "Invierno", "Primavera", "Verano", "Otoño" })
+    @Schema(description = "Temporada calculada automáticamente según la fecha de inicio", example = "Verano", accessMode = Schema.AccessMode.READ_ONLY)
     private String temporada;
 
     @NotNull(message = "La fecha de inicio es obligatoria")
@@ -66,9 +64,6 @@ public class FestivalDTO {
 
     @Schema(description = "Estado operativo calculado", example = "Próximo", accessMode = Schema.AccessMode.READ_ONLY)
     private String estado;
-
-    @Schema(description = "Duración en días", example = "15", accessMode = Schema.AccessMode.READ_ONLY)
-    private long diasDuracion;
 
     @AssertTrue(message = "La fecha de fin debe ser posterior a la fecha de inicio")
     @JsonIgnore
@@ -95,9 +90,6 @@ public class FestivalDTO {
     }
 
     public void calcularEstadoYDuracion() {
-        if (fechaInicio != null && fechaFin != null) {
-            this.diasDuracion = ChronoUnit.DAYS.between(fechaInicio, fechaFin) + 1;
-        }
         if (!this.activo) {
             this.estado = "Dado de baja";
         } else if (fechaInicio != null && fechaFin != null) {

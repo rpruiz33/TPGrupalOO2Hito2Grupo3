@@ -2,8 +2,14 @@ package com.example.hito2grupo3.configuration;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+<<<<<<< Updated upstream
+=======
+import java.math.RoundingMode;
+>>>>>>> Stashed changes
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -26,6 +32,7 @@ import org.springframework.web.servlet.resource.TransformedResource;
 import com.example.hito2grupo3.controllers.api.FestivalRestController;
 import com.example.hito2grupo3.controllers.api.LiquidacionRestController;
 import com.example.hito2grupo3.dto.FestivalDTO;
+import com.example.hito2grupo3.dto.LiquidacionDTO;
 import com.example.hito2grupo3.entities.Festival;
 import com.example.hito2grupo3.services.IFestivalService;
 import com.example.hito2grupo3.services.ILiquidacionService;
@@ -242,9 +249,93 @@ public class OpenApiConfig {
             ejemplo.setActivo(true);
             ejemplo.calcularEstadoYDuracion();
 
-            actualizarEjemploRespuesta201(operation, ejemplo, objectMapperProvider.getIfAvailable());
+            actualizarEjemploRespuesta(operation, "201", ejemplo, objectMapperProvider.getIfAvailable(), true);
             return operation;
         };
+    }
+
+    /**
+     * Precarga los parámetros de consulta de GET /api/v1/festivales con un festival real
+     * de la base de datos (priorizando el festival "En curso") y alinea el ejemplo 200
+     * con la respuesta exacta que devuelve esa consulta en formato Jackson.
+     */
+    @Bean
+    public OperationCustomizer festivalConsultaEjemploCustomizer(
+            ObjectProvider<IFestivalService> festivalServiceProvider,
+            ObjectProvider<ObjectMapperProvider> objectMapperProvider) {
+        return (operation, handlerMethod) -> {
+            if (!FestivalRestController.class.equals(handlerMethod.getBeanType())
+                    || !"listarFestivales".equals(handlerMethod.getMethod().getName())
+                    || operation.getParameters() == null) {
+                return operation;
+            }
+
+            IFestivalService festivalService = festivalServiceProvider.getIfAvailable();
+            if (festivalService == null) {
+                return operation;
+            }
+
+            List<FestivalDTO> festivales = festivalService.listarTodosDTO();
+            if (festivales == null || festivales.isEmpty()) {
+                return operation;
+            }
+
+            FestivalDTO ejemplo = festivales.stream()
+                    .filter(f -> f != null && f.getNombre() != null)
+                    .max(Comparator
+                            .comparing((FestivalDTO f) -> "En curso".equalsIgnoreCase(f.getEstado()))
+                            .thenComparing(FestivalDTO::isActivo)
+                            .thenComparing(f -> f.getUnidadesVentaIds() != null && !f.getUnidadesVentaIds().isEmpty()))
+                    .orElse(null);
+
+            if (ejemplo == null) {
+                return operation;
+            }
+
+            DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+            actualizarEjemploParametro(operation, "nombre", ejemplo.getNombre());
+            actualizarEjemploParametro(operation, "temporada", ejemplo.getTemporada());
+            actualizarEjemploParametro(operation, "activo", Boolean.toString(ejemplo.isActivo()));
+            actualizarEjemploParametro(operation, "estado", ejemplo.getEstado());
+            actualizarEjemploParametro(operation, "fechaDesde",
+                    ejemplo.getFechaInicio() != null ? ejemplo.getFechaInicio().format(fmt) : null);
+            actualizarEjemploParametro(operation, "fechaHasta",
+                    ejemplo.getFechaFin() != null ? ejemplo.getFechaFin().format(fmt) : null);
+
+            if (operation.getResponses() != null) {
+                List<FestivalDTO> respuestaEsperada = festivalService.buscarFiltrados(
+                        ejemplo.getNombre(),
+                        ejemplo.getTemporada(),
+                        ejemplo.isActivo(),
+                        ejemplo.getEstado(),
+                        ejemplo.getFechaInicio(),
+                        ejemplo.getFechaFin(),
+                        null);
+                if (respuestaEsperada == null || respuestaEsperada.isEmpty()) {
+                    respuestaEsperada = List.of(ejemplo);
+                }
+                actualizarEjemploRespuesta(operation, "200", respuestaEsperada, objectMapperProvider.getIfAvailable(), true);
+            }
+
+            return operation;
+        };
+    }
+
+    private void actualizarEjemploParametro(
+            io.swagger.v3.oas.models.Operation operation,
+            String nombreParam,
+            String valorEjemplo) {
+        operation.getParameters().stream()
+                .filter(param -> nombreParam.equals(param.getName()))
+                .findFirst()
+                .ifPresent(param -> {
+                    param.setExample(valorEjemplo);
+                    if (valorEjemplo == null && param.getSchema() != null && param.getSchema().getExample() != null) {
+                        param.getSchema().setExample(null);
+                        param.getSchema().setExampleSetFlag(false);
+                    }
+                });
     }
 
     /**
@@ -270,7 +361,11 @@ public class OpenApiConfig {
             try {
                 ILiquidacionService.ResultadoLiquidacion resultado =
                         liquidacionService.liquidarSegunRol(null, 1L, 1L, null, true, false);
+<<<<<<< Updated upstream
                 actualizarEjemploRespuesta201(operation, resultado, objectMapperProvider.getIfAvailable());
+=======
+                actualizarEjemploRespuesta(operation, "201", resultado, objectMapperProvider.getIfAvailable(), false);
+>>>>>>> Stashed changes
             } catch (RuntimeException ignored) {
                 // Si aún no hay datos cargados, conservamos el ejemplo del esquema.
             }
@@ -278,25 +373,167 @@ public class OpenApiConfig {
         };
     }
 
+<<<<<<< Updated upstream
     private void actualizarEjemploRespuesta201(
             Operation operation,
+=======
+    /**
+     * Precarga los parámetros de consulta de GET /api/v1/liquidaciones con una liquidación real
+     * persistida en la base de datos (o con el festival activo si aún no hay registros) y alinea
+     * el ejemplo 200 con la respuesta real en formato Jackson.
+     */
+    @Bean
+    public OperationCustomizer liquidacionConsultaEjemploCustomizer(
+            ObjectProvider<ILiquidacionService> liquidacionServiceProvider,
+            ObjectProvider<IFestivalService> festivalServiceProvider,
+            ObjectProvider<ObjectMapperProvider> objectMapperProvider) {
+        return (operation, handlerMethod) -> {
+            if (!LiquidacionRestController.class.equals(handlerMethod.getBeanType())
+                    || !"buscarHistorial".equals(handlerMethod.getMethod().getName())
+                    || operation.getParameters() == null) {
+                return operation;
+            }
+
+            ILiquidacionService liquidacionService = liquidacionServiceProvider.getIfAvailable();
+            if (liquidacionService == null) {
+                return operation;
+            }
+
+            DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+            List<LiquidacionDTO> todas = liquidacionService.buscarHistorialFiltrado(
+                    null, null, null, null, null, null, null, null);
+
+            if (todas != null && !todas.isEmpty()) {
+                LiquidacionDTO primera = todas.stream()
+                        .filter(l -> "ignacio.paz@epicentro.com".equalsIgnoreCase(l.email()))
+                        .findFirst()
+                        .orElse(todas.get(0));
+                Long festivalId = resolverFestivalIdParaLiquidacion(
+                        primera, liquidacionService, festivalServiceProvider.getIfAvailable());
+
+                BigDecimal montoMin = primera.total() != null
+                        ? primera.total().setScale(0, RoundingMode.FLOOR)
+                        : BigDecimal.ZERO;
+                BigDecimal montoMax = primera.total() != null
+                        ? primera.total().add(BigDecimal.valueOf(100000)).setScale(0, RoundingMode.CEILING)
+                        : BigDecimal.valueOf(500000);
+
+                actualizarEjemploParametro(operation, "festivalId",
+                        festivalId != null ? String.valueOf(festivalId) : null);
+                actualizarEjemploParametro(operation, "unidadVentaId",
+                        primera.unidadId() != null ? String.valueOf(primera.unidadId()) : null);
+                actualizarEjemploParametro(operation, "email", primera.email());
+                actualizarEjemploParametro(operation, "rol", primera.rol());
+                actualizarEjemploParametro(operation, "fechaDesde",
+                        primera.periodoInicio() != null ? primera.periodoInicio().format(fmt) : null);
+                actualizarEjemploParametro(operation, "fechaHasta",
+                        primera.periodoFin() != null ? primera.periodoFin().format(fmt) : null);
+                actualizarEjemploParametro(operation, "montoMinimo", montoMin.toPlainString());
+                actualizarEjemploParametro(operation, "montoMaximo", montoMax.toPlainString());
+
+                if (operation.getResponses() != null) {
+                    List<LiquidacionDTO> respuestaEsperada = liquidacionService.buscarHistorialFiltrado(
+                            festivalId,
+                            primera.unidadId(),
+                            primera.email(),
+                            primera.rol(),
+                            primera.periodoInicio(),
+                            primera.periodoFin(),
+                            montoMin,
+                            montoMax);
+                    if (respuestaEsperada == null || respuestaEsperada.isEmpty()) {
+                        respuestaEsperada = List.of(primera);
+                    }
+                    actualizarEjemploRespuesta(operation, "200", respuestaEsperada,
+                            objectMapperProvider.getIfAvailable(), false);
+                }
+                return operation;
+            }
+
+            IFestivalService festivalService = festivalServiceProvider.getIfAvailable();
+            FestivalDTO festival = festivalService != null ? seleccionarFestivalEjemplo(festivalService) : null;
+            if (festival != null) {
+                Long unidadId = festival.getUnidadesVentaIds() != null && !festival.getUnidadesVentaIds().isEmpty()
+                        ? festival.getUnidadesVentaIds().stream().sorted().findFirst().orElse(null)
+                        : null;
+                actualizarEjemploParametro(operation, "festivalId", String.valueOf(festival.getId()));
+                actualizarEjemploParametro(operation, "unidadVentaId",
+                        unidadId != null ? String.valueOf(unidadId) : null);
+                actualizarEjemploParametro(operation, "fechaDesde",
+                        festival.getFechaInicio() != null ? festival.getFechaInicio().format(fmt) : null);
+                actualizarEjemploParametro(operation, "fechaHasta",
+                        festival.getFechaFin() != null ? festival.getFechaFin().format(fmt) : null);
+                actualizarEjemploParametro(operation, "montoMinimo", "0");
+            }
+            return operation;
+        };
+    }
+
+    private Long resolverFestivalIdParaLiquidacion(
+            LiquidacionDTO liquidacion,
+            ILiquidacionService liquidacionService,
+            IFestivalService festivalService) {
+        if (festivalService == null) {
+            return null;
+        }
+        for (FestivalDTO festival : festivalService.listarTodosDTO()) {
+            if (festival == null || festival.getId() == null) {
+                continue;
+            }
+            List<LiquidacionDTO> coincidencia = liquidacionService.buscarHistorialFiltrado(
+                    festival.getId(),
+                    liquidacion.unidadId(),
+                    liquidacion.email(),
+                    liquidacion.rol(),
+                    liquidacion.periodoInicio(),
+                    liquidacion.periodoFin(),
+                    null,
+                    null);
+            if (coincidencia != null && !coincidencia.isEmpty()) {
+                return festival.getId();
+            }
+        }
+        return null;
+    }
+
+    private FestivalDTO seleccionarFestivalEjemplo(IFestivalService festivalService) {
+        List<FestivalDTO> festivales = festivalService.listarTodosDTO();
+        if (festivales == null || festivales.isEmpty()) {
+            return null;
+        }
+        return festivales.stream()
+                .filter(f -> f != null && f.getNombre() != null)
+                .max(Comparator
+                        .comparing((FestivalDTO f) -> "En curso".equalsIgnoreCase(f.getEstado()))
+                        .thenComparing(FestivalDTO::isActivo)
+                        .thenComparing(f -> f.getUnidadesVentaIds() != null && !f.getUnidadesVentaIds().isEmpty()))
+                .orElse(null);
+    }
+
+    private void actualizarEjemploRespuesta(
+            io.swagger.v3.oas.models.Operation operation,
+            String statusCode,
+>>>>>>> Stashed changes
             Object payload,
-            ObjectMapperProvider provider) {
-        ApiResponse created = operation.getResponses().get("201");
-        if (created == null || created.getContent() == null) {
+            ObjectMapperProvider provider,
+            boolean ordenarAlfabeticamente) {
+        ApiResponse response = operation.getResponses().get(statusCode);
+        if (response == null || response.getContent() == null) {
             return;
         }
-        MediaType mt = created.getContent().get("application/json");
+        MediaType mt = response.getContent().get("application/json");
         if (mt == null) {
-            mt = created.getContent().get("*/*");
+            mt = response.getContent().get("*/*");
         }
         if (mt == null) {
             return;
         }
         try {
             ObjectMapper base = provider != null ? provider.jsonMapper() : new ObjectMapper();
-            ObjectMapper mapper = base.copy()
-                    .configure(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY, true);
+            ObjectMapper mapper = base.copy();
+            if (ordenarAlfabeticamente) {
+                mapper.configure(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY, true);
+            }
             if (provider == null) {
                 mapper.registerModule(new JavaTimeModule());
                 mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);

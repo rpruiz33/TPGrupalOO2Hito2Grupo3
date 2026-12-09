@@ -1245,13 +1245,14 @@ public class LiquidacionServiceImpl implements ILiquidacionService {
 
         private LiquidacionDTO mapearLiquidacionApi(LiquidacionHaberes entidad) {
         Staff staff = entidad.getStaff();
-        String rol = staff instanceof Cocinero ? "Cocinero"
-            : staff instanceof Cajero ? "Cajero"
-                : staff != null && staff.getUsuario() != null && staff.getUsuario().getRol() != null
-                    && staff.getUsuario().getRol().getNombre() != null
-                    && staff.getUsuario().getRol().getNombre().toUpperCase(Locale.ROOT)
-                        .contains("RESPONSABLE")
-                            ? "Responsable" : "Empleado";
+        String rolNombre = staff != null && staff.getUsuario() != null
+                && staff.getUsuario().getRol() != null
+                && staff.getUsuario().getRol().getNombre() != null
+                ? staff.getUsuario().getRol().getNombre().toUpperCase(Locale.ROOT)
+                : "";
+        String rol = (staff instanceof Cocinero || rolNombre.contains("COCINERO")) ? "Cocinero"
+            : (staff instanceof Cajero || rolNombre.contains("CAJERO")) ? "Cajero"
+                : rolNombre.contains("RESPONSABLE") ? "Responsable" : "Empleado";
         String email = staff != null && staff.getUsuario() != null ? staff.getUsuario().getEmail() : null;
         String nombre = staff != null ? (staff.getNombre() + " " + staff.getApellido()) : null;
         return new LiquidacionDTO(

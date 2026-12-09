@@ -56,8 +56,14 @@ Se incorporó el módulo REST bajo el paquete `com.example.hito2grupo3.controlle
 
 | Controlador | Ruta Base | Endpoints | Filtros / Descripción | Pull Request |
 | --- | --- | --- | --- | --- |
+<<<<<<< Updated upstream
 | `FestivalRestController` | `/api/v1/festivales` | `POST /`, `GET /` | `POST` y `GET` delegan en `IFestivalService`, reutilizando la capa de servicios existente. `POST`: crea festival validando fechas, nombre y temporada (`Invierno`, `Primavera`, `Verano`, `Otoño`). `GET`: filtra por 7 parámetros con validaciones (`nombre`, `temporada`, `activo`, `estado`, `fechaDesde`, `fechaHasta`, `unidadVentaId`). | [#105](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/105), [#109](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/109), [#110](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/110), [#111](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/111), [#115](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/115), [#119](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/119) |
 | `LiquidacionRestController` | `/api/v1/liquidaciones` | `POST /`, `GET /` | `POST` y `GET` delegan en `ILiquidacionService`, reutilizando el cálculo y la persistencia existentes. `POST`: registra liquidaciones por `festivalId` (y `unidadVentaId` opcional) usando `SueldoProperties`. `GET`: filtra historial por 8 parámetros con validaciones (`festivalId`, `unidadVentaId`, `email`, `rol`, `fechaDesde`, `fechaHasta`, `montoMinimo`, `montoMaximo`). | [#105](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/105), [#109](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/109), [#110](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/110), [#111](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/111), [#115](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/115), [#119](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/119) |
+=======
+| `FestivalRestController` | `/api/v1/festivales` | `POST /`, `GET /` | `POST` y `GET` delegan en `IFestivalService`, reutilizando la capa de servicios existente. `POST`: crea festival validando fechas y calculando temporada automáticamente. `GET`: filtra por 6 parámetros (`nombre`, `temporada`, `activo`, `estado`, `fechaDesde`, `fechaHasta`). | [#105](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/105), [#109](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/109), [#110](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/110), [#115](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/115), [#119](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/119) |
+| `LiquidacionRestController` | `/api/v1/liquidaciones` | `POST /`, `GET /` | `POST` y `GET` delegan en `ILiquidacionService`, reutilizando el cálculo y la persistencia existentes. `POST`: registra liquidaciones usando `SueldoProperties`. `GET`: filtra historial por 8 parámetros (`festivalId`, `unidadVentaId`, `email`, `rol`, `fechaDesde`, `fechaHasta`, `montoMinimo`, `montoMaximo`). | [#105](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/105), [#109](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/109), [#110](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/110), [#115](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/115), [#119](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pull/119) |
+| `PedidoRestController` | `/api/v1/pedidos` | `POST /`, `GET /` | `POST`: registra un nuevo pedido validando que la fecha sea la del día, el festival y la unidad de venta estén vigentes, y los platos pertenezcan a la unidad. `GET`: filtra historial de pedidos por múltiples parámetros como `festivalId`, `unidadVentaId`, `fechaDesde`, `fechaHasta`, etc. | [PR a `api-rest` (rama `API-Roberto`)](https://github.com/rpruiz33/TPGrupalOO2Hito2Grupo3/pulls) |
+>>>>>>> Stashed changes
 
 ###  Controlador y Endpoints desarrollados por Ana Belén Vázquez ([@anavazquez141](https://github.com/anavazquez141))
 
@@ -599,10 +605,9 @@ Controlador REST de festivales gastronómicos (tag **Festivales** en Swagger). R
 
 ```json
 {
-  "nombre": "Epicentro Gourmet Primavera 2026",
-  "temporada": "Primavera",
-  "fechaInicio": "2026-11-01",
-  "fechaFin": "2026-11-15",
+  "nombre": "Epicentro Gourmet Verano 2027",
+  "fechaInicio": "2027-01-01",
+  "fechaFin": "2027-01-15",
   "unidadesVentaIds": [1, 2]
 }
 ```
@@ -610,15 +615,13 @@ Controlador REST de festivales gastronómicos (tag **Festivales** en Swagger). R
 | Campo | Tipo | Obligatorio | Descripción |
 | --- | --- | --- | --- |
 | `nombre` | String | Sí | Nombre del festival (entre 3 y 100 caracteres, sin caracteres especiales inválidos) |
-| `temporada` | String | Sí | `Invierno`, `Primavera`, `Verano` u `Otoño` |
 | `fechaInicio` | `YYYY-MM-DD` | Sí | Fecha de inicio del festival (ISO-8601) |
 | `fechaFin` | `YYYY-MM-DD` | Sí | Fecha de finalización del festival (ISO-8601) |
 | `unidadesVentaIds` | `Set<Long>` | No | IDs de las unidades de venta participantes a asociar |
 
 **Validaciones**
-- `nombre`, `temporada`, `fechaInicio` y `fechaFin` son obligatorios según las validaciones del DTO (`FestivalDTO`).
+- `nombre`, `fechaInicio` y `fechaFin` son obligatorios según las validaciones del DTO (`FestivalDTO`); la `temporada` (`Invierno`, `Primavera`, `Verano`, `Otoño`) se calcula automáticamente en el servicio a partir de `fechaInicio`.
 - El nombre debe tener entre 3 y 100 caracteres y respetar el patrón `^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s,.'()\-]+$`.
-- La temporada debe ser `Invierno`, `Primavera`, `Verano` u `Otoño`.
 - La fecha de fin (`YYYY-MM-DD`) debe ser al menos un día posterior a la fecha de inicio.
 - Si se envían `unidadesVentaIds`, se vinculan al festival las unidades de venta existentes correspondientes.
 
@@ -626,29 +629,36 @@ Controlador REST de festivales gastronómicos (tag **Festivales** en Swagger). R
 
 | Código | Descripción |
 | --- | --- |
-| 201 Created | Festival creado. Header `Location: /api/v1/festivales/{id}` y body `FestivalDTO` (`id`, `nombre`, `temporada`, `fechaInicio`, `fechaFin`, `unidadesVentaIds`, `cantidadUnidades`, `activo`, `estado`, `diasDuracion`). |
+| 201 Created | Festival creado. Header `Location: /api/v1/festivales/{id}` y body `FestivalDTO` (`id`, `nombre`, `temporada`, `fechaInicio`, `fechaFin`, `unidadesVentaIds`, `cantidadUnidades`, `activo`, `estado`). |
 | 400 Bad Request | Datos inválidos, temporada incorrecta o rango de fechas incorrecto (`ApiErrorDTO`). |
 
 #### GET `/api/v1/festivales` – Listar y filtrar festivales
 
-Permite buscar festivales combinando hasta 7 parámetros opcionales; si no se envía ninguno, devuelve todos los registrados. En Swagger UI, el parámetro `nombre` se muestra como un selector desplegable (`enum`) cargado dinámicamente con los festivales disponibles en la base de datos.
+Permite buscar festivales combinando hasta 6 parámetros opcionales; si no se envía ninguno, devuelve todos los registrados. En Swagger UI, los filtros y el ejemplo `200` se precargan dinámicamente con el festival `"En curso"` de la base de datos.
 
 **Query params**
 
 | Parámetro | Tipo | Obligatorio | Validación / Descripción |
 | --- | --- | --- | --- |
+<<<<<<< Updated upstream
 | `nombre` | String | No | Búsqueda parcial por nombre (máx. 100 caracteres; selector desplegable en Swagger UI) |
+=======
+| `nombre` | String | No | Nombre del festival (búsqueda parcial en el servicio) |
+>>>>>>> Stashed changes
 | `temporada` | String | No | `Invierno`, `Primavera`, `Verano` u `Otoño` |
 | `activo` | Boolean | No | Estado lógico en el sistema (`true` = activo, `false` = dado de baja) |
 | `estado` | String | No | Estado operativo calculado (`En curso`, `Próximo`, `Finalizado`, `Dado de baja`) |
 | `fechaDesde` | `dd-MM-yyyy` | No | Fecha mínima de vigencia |
 | `fechaHasta` | `dd-MM-yyyy` | No | Fecha máxima de vigencia |
+<<<<<<< Updated upstream
 | `unidadVentaId` | Long | No | Id entero positivo (`> 0`) de una unidad de venta habilitada en el festival |
+=======
+>>>>>>> Stashed changes
 
 Ejemplo:
 
 ```text
-GET /api/v1/festivales?temporada=Primavera&activo=true&fechaDesde=01-01-2026&fechaHasta=31-12-2026&unidadVentaId=1
+GET /api/v1/festivales?temporada=Primavera&activo=true&fechaDesde=01-01-2026&fechaHasta=31-12-2026
 ```
 
 **Respuestas**
