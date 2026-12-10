@@ -30,16 +30,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
-/**
- * Hito 3 - API REST de pedidos.
- *
- * POST /api/v1/pedidos -> alta de un pedido con sus platos.
- * GET /api/v1/pedidos -> historial de pedidos filtrado por festival,
- * unidad de venta y plato (+ rango de fechas y estado).
- * GET /api/v1/pedidos/obtenerHistorialDelEmpleado -> historial de pedidos con 
- * chequeo de permisos (ser CAJERO o RESPONSABLE) filtrado por festival,
- * unidad de venta y plato (+ rango de fechas y estado).
- */
+
 @RestController
 @RequestMapping(value = "/api/v1/pedidos", produces = "application/json")
 @Tag(name = "Pedidos", description = "Alta e historial de pedidos de las unidades de venta")
