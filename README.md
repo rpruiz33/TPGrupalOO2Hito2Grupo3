@@ -448,40 +448,61 @@ Para un Puesto Desarmable se envía `"tipoUnidad": "PUESTO_DESARMABLE"` junto co
 Validaciones del endpoint POST /api/v1/unidades-venta
 1. Datos de la unidad de venta
 Campo / condición	Validación	Respuesta comprobada
-nombreComercial	Obligatorio, entre 2 y 50 caracteres.	HTTP 400: El nombre comercial debe tener entre 2 y 50 caracteres.
-superficieM2	Obligatoria, mayor que cero.	HTTP 400: La superficie debe ser mayor que cero.
-superficieM2	Admite hasta 6 enteros y 2 decimales.	HTTP 400: La superficie admite hasta 6 enteros y 2 decimales.
-tipoUnidad	Obligatorio.	HTTP 400: El tipo de unidad es obligatorio.
-tipoUnidad	Solo admite FOOD_TRUCK o PUESTO_DESARMABLE.	HTTP 400: El tipo debe ser FOOD_TRUCK o PUESTO_DESARMABLE.
+nombreComercial	Obligatorio, entre 2 y 50 caracteres.
+HTTP 400: El nombre comercial debe tener entre 2 y 50 caracteres.
+superficieM2	Obligatoria, mayor que cero.
+HTTP 400: La superficie debe ser mayor que cero.
+superficieM2	Admite hasta 6 enteros y 2 decimales.
+HTTP 400: La superficie admite hasta 6 enteros y 2 decimales.
+tipoUnidad	Obligatorio.
+HTTP 400: El tipo de unidad es obligatorio.
+tipoUnidad	Solo admite FOOD_TRUCK o PUESTO_DESARMABLE.
+HTTP 400: El tipo debe ser FOOD_TRUCK o PUESTO_DESARMABLE.
 
 2. Validaciones según el tipo de unidad
 Tipo	Campo / condición	Respuesta comprobada
-Food Truck	La patente es obligatoria.	HTTP 400: La patente es obligatoria para un Food Truck.
-Food Truck	La patente no puede estar registrada previamente.	HTTP 400: Ya existe un Food Truck registrado con esa patente.
-Food Truck	requiereElectricidad es opcional. Si se omite, toma false.	HTTP 201 Created.
-Puesto Desarmable	cantidadCarpas debe ser mayor que cero.	HTTP 400: La cantidad de carpas debe ser mayor que cero.
-Puesto Desarmable	tiempoMontajeMin debe ser mayor que cero.	HTTP 400: El tiempo de montaje debe ser mayor que cero.
+Food Truck	La patente es obligatoria.
+HTTP 400: La patente es obligatoria para un Food Truck.
+Food Truck	La patente no puede estar registrada previamente.
+HTTP 400: Ya existe un Food Truck registrado con esa patente.
+Food Truck	requiereElectricidad es opcional. Si se omite, toma false.
+HTTP 201 Created.
+Puesto Desarmable	cantidadCarpas debe ser mayor que cero.
+HTTP 400: La cantidad de carpas debe ser mayor que cero.
+Puesto Desarmable	tiempoMontajeMin debe ser mayor que cero.
+HTTP 400: El tiempo de montaje debe ser mayor que cero.
 
 3. Datos del responsable
 Campo / condición	Validación	Respuesta comprobada
-nombre	Entre 2 y 50 caracteres.	HTTP 400: El nombre debe tener entre 2 y 50 caracteres.
-apellido	Entre 2 y 50 caracteres.	HTTP 400: El apellido debe tener entre 2 y 50 caracteres.
-dni	Debe contener 7 u 8 dígitos numéricos.	HTTP 400: El DNI debe contener 7 u 8 dígitos numéricos.
-email	Debe tener un formato válido.	HTTP 400: Ingresá un email con un formato válido.
-fechaNacimiento	No puede ser una fecha futura.	HTTP 400: La fecha de nacimiento no puede ser futura.
-fechaNacimiento	El responsable debe tener entre 18 y 100 años.	HTTP 400: El responsable debe tener al menos 18 años.
-fechaIngreso	No puede ser una fecha futura.	HTTP 400: La fecha de ingreso no puede ser futura.
-Fechas	Deben respetar el formato dd-MM-yyyy.	HTTP 400: El cuerpo JSON no tiene un formato válido o contiene tipos incompatibles.
+nombre	Entre 2 y 50 caracteres.
+HTTP 400: El nombre debe tener entre 2 y 50 caracteres.
+apellido	Entre 2 y 50 caracteres.
+HTTP 400: El apellido debe tener entre 2 y 50 caracteres.
+dni	Debe contener 7 u 8 dígitos numéricos.
+HTTP 400: El DNI debe contener 7 u 8 dígitos numéricos.
+email	Debe tener un formato válido.
+HTTP 400: Ingresá un email con un formato válido.
+fechaNacimiento	No puede ser una fecha futura.
+HTTP 400: La fecha de nacimiento no puede ser futura.
+fechaNacimiento	El responsable debe tener entre 18 y 100 años.
+HTTP 400: El responsable debe tener al menos 18 años.
+fechaIngreso	No puede ser una fecha futura.
+HTTP 400: La fecha de ingreso no puede ser futura.
+Fechas	Deben respetar el formato dd-MM-yyyy.
+HTTP 400: El cuerpo JSON no tiene un formato válido o contiene tipos incompatibles.
 
 4. Contraseña y existencia del responsable
 Condición	Validación	Respuesta comprobada
-Responsable nuevo	La contraseña es obligatoria.	HTTP 400: La contraseña es obligatoria para registrar un responsable nuevo.
-Responsable nuevo	La contraseña debe tener al menos 8 caracteres.	HTTP 400: La contraseña debe tener al menos 8 caracteres.
+Responsable nuevo	La contraseña es obligatoria.
+HTTP 400: La contraseña es obligatoria para registrar un responsable nuevo.
+Responsable nuevo	La contraseña debe tener al menos 8 caracteres.
+HTTP 400: La contraseña debe tener al menos 8 caracteres.
 Responsable existente	Si DNI y email corresponden al mismo usuario, se reutiliza el responsable.	Regla implementada.
 
 5. Validaciones de negocio
 Condición	Validación	Respuesta
-Festival	Debe existir un festival activo y vigente para asociar la unidad.	HTTP 400: No hay un festival activo para asociar la unidad de venta.
+Festival	Debe existir un festival activo y vigente para asociar la unidad.
+HTTP 400: No hay un festival activo para asociar la unidad de venta.
 
 **Respuestas**
 
