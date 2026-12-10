@@ -444,98 +444,127 @@ Controlador REST de unidades de venta (tag **Unidades de Venta** en Swagger).
 
 Para un Puesto Desarmable se envía `"tipoUnidad": "PUESTO_DESARMABLE"` junto con `cantidadCarpas` y `tiempoMontajeMin` en lugar de `patente` y `requiereElectricidad`.
 
-**Validaciones**
-Validaciones del endpoint POST /api/v1/unidades-venta
-1. Datos de la unidad de venta
-Campo / condición	Validación	Respuesta comprobada
-nombreComercial	Obligatorio, entre 2 y 50 caracteres.
-HTTP 400: El nombre comercial debe tener entre 2 y 50 caracteres.
-superficieM2	Obligatoria, mayor que cero.
-HTTP 400: La superficie debe ser mayor que cero.
-superficieM2	Admite hasta 6 enteros y 2 decimales.
-HTTP 400: La superficie admite hasta 6 enteros y 2 decimales.
-tipoUnidad	Obligatorio.
-HTTP 400: El tipo de unidad es obligatorio.
-tipoUnidad	Solo admite FOOD_TRUCK o PUESTO_DESARMABLE.
-HTTP 400: El tipo debe ser FOOD_TRUCK o PUESTO_DESARMABLE.
+## Validaciones
 
-2. Validaciones según el tipo de unidad
-Tipo	Campo / condición	Respuesta comprobada
-Food Truck	La patente es obligatoria.
-HTTP 400: La patente es obligatoria para un Food Truck.
-Food Truck	La patente no puede estar registrada previamente.
-HTTP 400: Ya existe un Food Truck registrado con esa patente.
-Food Truck	requiereElectricidad es opcional. Si se omite, toma false.
-HTTP 201 Created.
-Puesto Desarmable	cantidadCarpas debe ser mayor que cero.
-HTTP 400: La cantidad de carpas debe ser mayor que cero.
-Puesto Desarmable	tiempoMontajeMin debe ser mayor que cero.
-HTTP 400: El tiempo de montaje debe ser mayor que cero.
+Las validaciones se realizan sobre los datos de entrada del endpoint `POST /api/v1/unidades-venta`, contemplando los datos de la unidad de venta, el tipo de unidad, el responsable y las reglas de negocio.
 
-3. Datos del responsable
-Campo / condición	Validación	Respuesta comprobada
-nombre	Entre 2 y 50 caracteres.
-HTTP 400: El nombre debe tener entre 2 y 50 caracteres.
-apellido	Entre 2 y 50 caracteres.
-HTTP 400: El apellido debe tener entre 2 y 50 caracteres.
-dni	Debe contener 7 u 8 dígitos numéricos.
-HTTP 400: El DNI debe contener 7 u 8 dígitos numéricos.
-email	Debe tener un formato válido.
-HTTP 400: Ingresá un email con un formato válido.
-fechaNacimiento	No puede ser una fecha futura.
-HTTP 400: La fecha de nacimiento no puede ser futura.
-fechaNacimiento	El responsable debe tener entre 18 y 100 años.
-HTTP 400: El responsable debe tener al menos 18 años.
-fechaIngreso	No puede ser una fecha futura.
-HTTP 400: La fecha de ingreso no puede ser futura.
-Fechas	Deben respetar el formato dd-MM-yyyy.
-HTTP 400: El cuerpo JSON no tiene un formato válido o contiene tipos incompatibles.
+### 1. Datos generales de la unidad de venta
 
-4. Contraseña y existencia del responsable
-Condición	Validación	Respuesta comprobada
-Responsable nuevo	La contraseña es obligatoria.
-HTTP 400: La contraseña es obligatoria para registrar un responsable nuevo.
-Responsable nuevo	La contraseña debe tener al menos 8 caracteres.
-HTTP 400: La contraseña debe tener al menos 8 caracteres.
-Responsable existente	Si DNI y email corresponden al mismo usuario, se reutiliza el responsable.	Regla implementada.
+| Campo | Validación | Respuesta ante datos inválidos |
+|---|---|---|
+| `nombreComercial` | Obligatorio, entre 2 y 50 caracteres. | HTTP 400: El nombre comercial debe tener entre 2 y 50 caracteres. |
+| `superficieM2` | Obligatoria y mayor que cero. | HTTP 400: La superficie debe ser mayor que cero. |
+| `superficieM2` | Hasta 6 dígitos enteros y 2 decimales. | HTTP 400: La superficie admite hasta 6 enteros y 2 decimales. |
+| `tipoUnidad` | Obligatorio. | HTTP 400: El tipo de unidad es obligatorio. |
+| `tipoUnidad` | Solo admite `FOOD_TRUCK` o `PUESTO_DESARMABLE`. | HTTP 400: El tipo debe ser FOOD_TRUCK o PUESTO_DESARMABLE. |
 
-5. Validaciones de negocio
-Condición	Validación	Respuesta
-Festival	Debe existir un festival activo y vigente para asociar la unidad.
-HTTP 400: No hay un festival activo para asociar la unidad de venta.
+### 2. Validaciones específicas por tipo de unidad
+
+| Tipo de unidad | Campo | Validación | Respuesta |
+|---|---|---|---|
+| Food Truck | `patente` | Obligatoria. | HTTP 400: La patente es obligatoria para un Food Truck. |
+| Food Truck | `patente` | No puede estar registrada previamente. | HTTP 400: Ya existe un Food Truck registrado con esa patente. |
+| Food Truck | `requiereElectricidad` | Opcional. Si se omite, se asigna `false`. | HTTP 201 Created. |
+| Puesto Desarmable | `cantidadCarpas` | Debe ser mayor que cero. | HTTP 400: La cantidad de carpas debe ser mayor que cero. |
+| Puesto Desarmable | `tiempoMontajeMin` | Debe ser mayor que cero. | HTTP 400: El tiempo de montaje debe ser mayor que cero. |
+
+### 3. Validaciones de los datos del responsable
+
+| Campo | Validación | Respuesta ante datos inválidos |
+|---|---|---|
+| `nombre` | Entre 2 y 50 caracteres. | HTTP 400: El nombre debe tener entre 2 y 50 caracteres. |
+| `apellido` | Entre 2 y 50 caracteres. | HTTP 400: El apellido debe tener entre 2 y 50 caracteres. |
+| `dni` | Debe contener 7 u 8 dígitos numéricos. | HTTP 400: El DNI debe contener 7 u 8 dígitos numéricos. |
+| `email` | Debe tener un formato válido. | HTTP 400: Ingresá un email con un formato válido. |
+| `fechaNacimiento` | No puede ser una fecha futura. | HTTP 400: La fecha de nacimiento no puede ser futura. |
+| `fechaNacimiento` | El responsable debe tener entre 18 y 100 años. | HTTP 400: El responsable debe tener al menos 18 años. |
+| `fechaIngreso` | No puede ser una fecha futura. | HTTP 400: La fecha de ingreso no puede ser futura. |
+| Fechas | Deben respetar el formato `dd-MM-yyyy`. | HTTP 400: El cuerpo JSON no tiene un formato válido o contiene tipos incompatibles. |
+
+### 4. Validaciones de contraseña y existencia del responsable
+
+| Condición | Validación | Respuesta ante datos inválidos |
+|---|---|---|
+| Responsable nuevo | La contraseña es obligatoria. | HTTP 400: La contraseña es obligatoria para registrar un responsable nuevo. |
+| Responsable nuevo | La contraseña debe tener al menos 8 caracteres. | HTTP 400: La contraseña debe tener al menos 8 caracteres. |
+| Responsable existente | Si el DNI y el email corresponden al mismo usuario, se reutiliza el responsable existente. | Regla de negocio implementada. |
+
+### 5. Validaciones de negocio
+
+| Condición | Validación | Respuesta ante incumplimiento |
+|---|---|---|
+| Festival | Debe existir un festival activo y vigente para asociar la unidad de venta. | HTTP 400: No hay un festival activo para asociar la unidad de venta. |
+
+**Respuestas HTTP:**
+- `201 Created`: registro exitoso.
+- `400 Bad Request`: solicitud rechazada por incumplimiento de validaciones o reglas de negocio.
+
+### Respuestas del POST `/api/v1/unidades-venta`
+
+| Código HTTP | Descripción |
+|---|---|
+| `201 Created` | Unidad de venta registrada correctamente. Devuelve un objeto `UnidadVentaResponseDTO` con los datos de la unidad creada: `id`, `codigo`, `nombreComercial`, `superficieM2`, `tipoUnidad`, atributos específicos del tipo de unidad, `responsableNombre` y `activo`. |
+| `400 Bad Request` | La solicitud contiene datos inválidos o incumple alguna regla de negocio. Devuelve un objeto `ApiErrorDTO` con información del error. |
+
+### GET `/api/v1/unidades-venta` – Buscar unidades de venta por filtros
+
+Permite consultar las unidades de venta registradas mediante filtros opcionales. Los parámetros pueden utilizarse individualmente o combinarse en una misma consulta. Si no se envía ningún filtro, se devuelven todas las unidades.
+
+**Parámetros de consulta (Query Parameters)**
+
+| Parámetro | Tipo | Descripción |
+|---|---|---|
+| `nombreComercial` | String | Busca unidades por coincidencia parcial del nombre comercial. |
+| `tipoUnidad` | String | Filtra por tipo de unidad: `FOOD_TRUCK` o `PUESTO_DESARMABLE`. |
+| `activo` | Boolean | Filtra por estado: `true` para unidades activas y `false` para unidades dadas de baja. |
+
+**Ejemplos de consulta**
+
+Consulta sin filtros:
+
+```http
+GET /api/v1/unidades-venta
+```
+
+Consulta por tipo de unidad:
+
+```http
+GET /api/v1/unidades-venta?tipoUnidad=FOOD_TRUCK
+```
+
+Consulta combinando los tres filtros:
+
+```http
+GET /api/v1/unidades-venta?nombreComercial=sabores&tipoUnidad=PUESTO_DESARMABLE&activo=true
+```
 
 **Respuestas**
 
-| Código | Descripción |
-| --- | --- |
-| 201 Created | Unidad registrada. Body `UnidadVentaResponseDTO` (`id`, `codigo`, `nombreComercial`, `superficieM2`, `tipoUnidad`, datos propios del tipo, `responsableNombre`, `activo`). |
-| 400 Bad Request | Datos inválidos o regla de negocio incumplida (`ApiErrorDTO`). |
-
-#### GET `/api/v1/unidades-venta` – Buscar unidades de venta por filtros
-
-Los filtros son opcionales y se pueden combinar; si no se envía ninguno, se devuelven todas las unidades.
-
-| Parámetro | Tipo | Descripción |
-| --- | --- | --- |
-| `nombreComercial` | String | Búsqueda parcial por nombre comercial |
-| `tipoUnidad` | String | `FOOD_TRUCK` o `PUESTO_DESARMABLE` |
-| `activo` | Boolean | `true` = activa, `false` = dada de baja |
-
-Ejemplo:
-
-```text
-GET /api/v1/unidades-venta?nombreComercial=sabores&tipoUnidad=FOOD_TRUCK&activo=true
-```
-
-| Código | Descripción |
-| --- | --- |
-| 200 OK | Lista de `UnidadVentaResponseDTO` (puede estar vacía). |
-| 400 Bad Request | `tipoUnidad` distinto de `FOOD_TRUCK` / `PUESTO_DESARMABLE` o formato erróneo (`ApiErrorDTO`). |
+| Código HTTP | Descripción |
+|---|---|
+| `200 OK` | Consulta realizada correctamente. Devuelve una lista de objetos `UnidadVentaResponseDTO`. Si no existen unidades que coincidan con los filtros, devuelve una lista vacía. |
+| `400 Bad Request` | Alguno de los parámetros contiene un valor inválido, por ejemplo, un `tipoUnidad` distinto de `FOOD_TRUCK` o `PUESTO_DESARMABLE`, o un formato incorrecto. Devuelve un objeto `ApiErrorDTO`. |
 
 #### Pruebas realizadas en Swagger UI
 
+**Pruebas de registro (POST):**
+
 - `POST /api/v1/unidades-venta`: alta exitosa de un Food Truck (HTTP 201 Created).
 - `POST /api/v1/unidades-venta`: alta exitosa de un Puesto Desarmable (HTTP 201 Created).
+- Verificación del valor predeterminado `false` al omitir el campo `requiereElectricidad` en un Food Truck (HTTP 201 Created).
+- Validación de superficie igual a cero y fuera de la precisión permitida (HTTP 400 Bad Request).
+- Validación de nombre comercial, nombre y apellido fuera de los límites establecidos (HTTP 400 Bad Request).
+- Validación de tipo de unidad obligatorio y valores permitidos (HTTP 400 Bad Request).
+- Validación de patente obligatoria y duplicada para Food Truck (HTTP 400 Bad Request).
+- Validación de cantidad de carpas y tiempo de montaje mayores que cero para Puesto Desarmable (HTTP 400 Bad Request).
+- Validación del formato y longitud del DNI (HTTP 400 Bad Request).
+- Validación del formato del email (HTTP 400 Bad Request).
+- Validación de edad mínima del responsable y fechas futuras (HTTP 400 Bad Request).
+- Validación de contraseña obligatoria para responsables nuevos y longitud mínima de 8 caracteres (HTTP 400 Bad Request).
+- Validación del formato de fechas esperado (`dd-MM-yyyy`) (HTTP 400 Bad Request).
+
+**Pruebas de consulta (GET):**
+
 - `GET /api/v1/unidades-venta`: consulta de todas las unidades.
 - `GET /api/v1/unidades-venta?tipoUnidad=FOOD_TRUCK`: consulta filtrada por tipo Food Truck.
 - `GET /api/v1/unidades-venta?tipoUnidad=PUESTO_DESARMABLE`: consulta filtrada por tipo Puesto Desarmable.
