@@ -52,8 +52,8 @@ public class FestivalRestController {
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(
             summary = "Crear un nuevo festival gastronómico",
-            description = "Registra un festival validando nombre, rango de fechas (fin al menos 1 día posterior al inicio) "
-                    + "y temporada (Invierno, Primavera, Verano, Otoño).")
+            description = "Registra un festival validando nombre y rango de fechas (fin al menos 1 día posterior al inicio). "
+                    + "La temporada se calcula automáticamente desde la fecha de inicio.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Festival creado correctamente",
                     content = @Content(
@@ -69,7 +69,6 @@ public class FestivalRestController {
                                       "fechaInicio": "2027-01-01",
                                       "id": 4,
                                       "nombre": "Epicentro Gourmet Verano 2027",
-                                      "temporada": "Verano",
                                       "unidadesVentaIds": [1, 2]
                                     }"""))),
             @ApiResponse(responseCode = "400", description = "Datos inválidos o rango de fechas incorrecto",
@@ -81,6 +80,16 @@ public class FestivalRestController {
                                       "error": "Bad Request",
                                       "mensaje": "Error de validación",
                                       "detalles": ["La fecha de inicio debe ser anterior o igual a la fecha de finalización"]
+                                    }"""))),
+            @ApiResponse(responseCode = "404", description = "Una o más unidades de venta indicadas no existen",
+                    content = @Content(schema = @Schema(implementation = ApiErrorDTO.class),
+                            examples = @ExampleObject(value = """
+                                    {
+                                      "timestamp": "26-11-2026 11:00",
+                                      "status": 404,
+                                      "error": "Not Found",
+                                      "mensaje": "Todas las unidades indicadas deben existir.",
+                                      "detalles": null
                                     }""")))
     })
     public ResponseEntity<FestivalDTO> crearFestival(
@@ -94,7 +103,7 @@ public class FestivalRestController {
     @GetMapping
     @Operation(
             summary = "Listar y filtrar festivales",
-            description = "Permite buscar festivales combinando hasta 6 parámetros: nombre parcial, temporada, estado lógico (activo), "
+            description = "Permite buscar festivales combinando hasta 5 parámetros: nombre parcial, estado lógico (activo), "
                     + "estado operativo y rango de fechas.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Listado de festivales que coinciden con los filtros",
@@ -125,16 +134,22 @@ public class FestivalRestController {
                                       "error": "Bad Request",
                                       "mensaje": "La fecha desde no puede ser posterior a la fecha hasta.",
                                       "detalles": null
+                                    }"""))),
+            @ApiResponse(responseCode = "404", description = "No se encontraron festivales que coincidan con los filtros",
+                    content = @Content(schema = @Schema(implementation = ApiErrorDTO.class),
+                            examples = @ExampleObject(value = """
+                                    {
+                                      "timestamp": "26-11-2026 11:00",
+                                      "status": 404,
+                                      "error": "Not Found",
+                                      "mensaje": "No se encontraron festivales que coincidan con los filtros aplicados.",
+                                      "detalles": null
                                     }""")))
     })
     public ResponseEntity<List<FestivalDTO>> listarFestivales(
             @Parameter(description = "Búsqueda parcial por nombre (máximo 100 caracteres)", example = "Epicentro")
             @Size(max = 100, message = "El nombre del festival no puede superar los 100 caracteres")
             @RequestParam(required = false) String nombre,
-
-            @Parameter(description = "Temporada climática", schema = @Schema(allowableValues = { "Invierno", "Primavera", "Verano", "Otoño" }))
-            @Pattern(regexp = "(?i)^(Invierno|Primavera|Verano|Otoño)$", message = "La temporada debe ser Invierno, Primavera, Verano u Otoño")
-            @RequestParam(required = false) String temporada,
 
             @Parameter(description = "Estado lógico: true activo, false dado de baja", example = "true")
             @RequestParam(required = false) Boolean activo,
@@ -150,6 +165,6 @@ public class FestivalRestController {
             @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate fechaHasta) {
 
         return ResponseEntity.ok(festivalService.buscarFiltrados(
-                nombre, temporada, activo, estado, fechaDesde, fechaHasta, null));
+                nombre, null, activo, estado, fechaDesde, fechaHasta, null));
     }
 }

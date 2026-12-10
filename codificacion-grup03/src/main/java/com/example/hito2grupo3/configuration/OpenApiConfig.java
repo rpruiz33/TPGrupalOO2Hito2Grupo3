@@ -100,7 +100,7 @@ public class OpenApiConfig {
                 establecerMinimoPositivo(obtenerPropiedad(liquidacionSchema, "unidadVentaId"));
             }
 
-            personalizarParametrosGet(openApi, "/api/v1/festivales", List.of("temporada", "estado"));
+            personalizarParametrosGet(openApi, "/api/v1/festivales", List.of("estado"));
             personalizarParametrosGet(openApi, "/api/v1/liquidaciones", List.of("rol"));
         };
     }

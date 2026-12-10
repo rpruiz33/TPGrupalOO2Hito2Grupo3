@@ -273,9 +273,7 @@ public Festival actualizarFestival(Long id, FestivalDTO dto) {
             throw new IllegalArgumentException(
                     "La fecha de finalización debe ser al menos 1 día posterior a la fecha de inicio.");
         }
-        if (request.getTemporada() == null || request.getTemporada().isBlank()) {
-            request.setTemporada(Festival.determinarTemporada(request.getFechaInicio()));
-        }
+        request.setTemporada(Festival.determinarTemporada(request.getFechaInicio()));
         if (request.getUnidadesVentaIds() != null && !request.getUnidadesVentaIds().isEmpty()) {
             List<UnidadVenta> unidades = unidadVentaRepository.findAllById(request.getUnidadesVentaIds());
             if (unidades.size() != request.getUnidadesVentaIds().size()) {
