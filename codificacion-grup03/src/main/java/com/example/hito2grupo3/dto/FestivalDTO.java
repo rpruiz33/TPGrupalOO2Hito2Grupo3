@@ -38,7 +38,6 @@ public class FestivalDTO {
     @Schema(description = "Ingresá un nombre de 3 a 100 caracteres. Se permiten letras, números, espacios y signos de puntuación habituales.", example = "Epicentro Gourmet Verano 2027")
     private String nombre;
 
-    @Pattern(regexp = "Invierno|Primavera|Verano|Otoño", message = "La temporada debe ser Invierno, Primavera, Verano u Otoño")
     @Schema(description = "Temporada calculada automáticamente según la fecha de inicio", example = "Verano", accessMode = Schema.AccessMode.READ_ONLY)
     private String temporada;
 
