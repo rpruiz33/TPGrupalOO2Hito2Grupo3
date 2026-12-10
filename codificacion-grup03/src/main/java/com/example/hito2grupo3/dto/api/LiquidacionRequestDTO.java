@@ -29,9 +29,6 @@ public class LiquidacionRequestDTO {
     @Schema(description = "Opcional. Indicá el ID entero positivo de una unidad para limitar el cálculo; si lo dejás vacío, se considerarán todas las unidades del festival.", example = "1", minimum = "1")
     private Long unidadVentaId;
 
-    @Email(message = "El email del empleado debe tener un formato válido")
-    @Schema(description = "Opcional. Ingresá el correo completo del empleado si querés calcular solo su liquidación.", example = "cajero@epicentro.com")
-    private String emailEmpleado;
 
     @Size(max = 50, message = "El código comercial no puede superar los 50 caracteres")
     @Schema(description = "Opcional. Ingresá el código comercial de la unidad (máximo 50 caracteres).", example = "FT-0000001", maxLength = 50)
